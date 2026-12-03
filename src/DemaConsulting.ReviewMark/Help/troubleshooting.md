@@ -57,10 +57,10 @@ examples:
     exit: 1
     expect: 'Failed to read review index file'
 ---
-Errors are printed to standard error and set exit code 1. A line
-`Unexpected error: ...` ends the run abnormally. Check that every file
-under review can be read; if they can, it is a defect, so please report
-it.
+Errors are printed to standard error and set exit code 1. A file that
+cannot be read or written is such an error; the folder of an output file
+is created when it is missing. A line `Unexpected error: ...` ends the
+run abnormally; it is a defect, so please report it.
 
 **Wrong arguments.**
 

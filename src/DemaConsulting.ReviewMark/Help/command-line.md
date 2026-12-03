@@ -41,7 +41,7 @@ any order.
 | `-v`, `--version` | Print only the version. |
 | `-?`, `-h`, `--help` | Print the short usage text. |
 | `--silent` | Hide console output. Errors still set exit code 1. |
-| `--log <file>` | Also write the output to a file. |
+| `--log <file>` | Also write the output to a file. A missing folder is created. |
 | `--definition <file>` | The definition; default `.reviewmark.yaml`. |
 | `--lint` | Check the definition; see [[configuration]]. |
 | `--plan <file>` | Write the review plan; see [[plan-and-report]]. |
@@ -76,16 +76,18 @@ given to `--definition`, `--plan`, and `--report` are used as given.
 **Errors.** An unknown argument, an option without its value, or a depth
 out of range prints `Error: ...` and exits 1 ([[#unknown-option]]).
 These errors are found before `--silent` and `--log` take effect, so they
-are always printed and never logged.
+are always printed and never logged. Errors found later, such as a
+results file that cannot be written, follow `--silent` and `--log`, and
+also exit 1.
 
 **Exit codes.** 0 is success, also for a run with warnings only. 1 is an
 error: a wrong argument, a definition error, an unknown review-set id,
 `--enforce` with issues, a failed self-test, a definition, evidence
-index, or changed-file list that cannot be read, or a plan, report,
-index, results, or log file that cannot be written. Any other failure,
-such as an unreadable file under review, prints `Unexpected error: ...`
-and ends the run abnormally with a code other than 0 or 1; see
-[[troubleshooting]].
+index, changed-file list, or file under review that cannot be read, or a
+plan, report, index, results, or log file that cannot be written (a
+missing folder of these files is created). Any other failure prints
+`Unexpected error: ...` and ends the run abnormally with a code other
+than 0 or 1; see [[troubleshooting]].
 
 **Help.** `help` is a command, not an option, and must be the first
 argument. `--silent` and `--log` do not apply to it, and an unknown topic

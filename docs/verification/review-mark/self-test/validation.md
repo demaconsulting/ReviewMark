@@ -30,6 +30,11 @@ outcome: `ArgumentNullException` is thrown. Boundary or error path: Null input r
 Expected outcome: Output contains `DEMA Consulting ReviewMark`, `Tool Version`, and `Machine Name`. Requirement
 coverage: `ReviewMark-Validation-Run`. This scenario is tested by `Validation_Run_WritesValidationHeader`.
 
+**Validation_Run_InformationTable_AllRowsHaveSameWidth**: `Validation.Run` is called with
+`["--silent", "--log", <file>]`. Expected outcome: The header, separator, and five value rows of the information table
+all have the same length. Requirement coverage: `ReviewMark-Validation-Run`. This scenario is tested by
+`Validation_Run_InformationTable_AllRowsHaveSameWidth`.
+
 **Validation_Run_WritesSummaryWithTotalTests**: `Validation.Run` is called with `["--validate"]`; console output is
 captured. Expected outcome: Output contains `Total Tests:`, `Passed:`, and `Failed:`. Requirement coverage:
 `ReviewMark-Validation-Run`. This scenario is tested by `Validation_Run_WritesSummaryWithTotalTests`.
@@ -54,6 +59,13 @@ created and the results file is written successfully. Boundary or error path: Pa
 coverage: `ReviewMark-Validation-ResultsFile`. This scenario is tested by
 `Validation_Run_WithResultsFileInNewDirectory_CreatesDirectory`.
 
+**Validation_Run_WithResultsFolderBlockedByFile_ReportsError**: `Validation.Run` is called with a results path whose
+folder is an existing file. Expected outcome: "Error: Failed to write results file:" is logged and `context.ExitCode` is
+
+1. Boundary or error path: Results folder that cannot be created. Requirement coverage:
+`ReviewMark-Validation-ResultsFile`. This scenario is tested by
+`Validation_Run_WithResultsFolderBlockedByFile_ReportsError`.
+
 **Validation_Run_WithUnsupportedResultsFileExtension_WritesError**: `Validation.Run` is called with
 `["--validate", "--results", "results.csv"]`. The `.csv` extension is not supported. Expected outcome: No results file
 is created; `context.ExitCode` is non-zero; error output contains a message about the unsupported extension. Boundary or
@@ -64,9 +76,11 @@ is tested by `Validation_Run_WithUnsupportedResultsFileExtension_WritesError`.
 
 - **ReviewMark-Validation-Run**: Validation_Run_NullContext_ThrowsArgumentNullException,
   Validation_Run_WritesValidationHeader,
+  Validation_Run_InformationTable_AllRowsHaveSameWidth,
   Validation_Run_WritesSummaryWithTotalTests,
   Validation_Run_AllTestsPass_ExitCodeIsZero
 - **ReviewMark-Validation-ResultsFile**: Validation_Run_WithTrxResultsFile_WritesFile,
   Validation_Run_WithXmlResultsFile_WritesFile,
   Validation_Run_WithResultsFileInNewDirectory_CreatesDirectory,
+  Validation_Run_WithResultsFolderBlockedByFile_ReportsError,
   Validation_Run_WithUnsupportedResultsFileExtension_WritesError

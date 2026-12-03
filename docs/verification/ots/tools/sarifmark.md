@@ -2,7 +2,7 @@
 
 ### Verification Approach
 
-This repository pins DemaConsulting.SarifMark version 1.3.2 in the local tool
+This repository pins DemaConsulting.SarifMark version 2.0.0-beta.2 in the local tool
 manifest and uses that CLI in the `build-docs` job of `build.yaml` to transform
 CodeQL SARIF output into markdown evidence. Fitness
 for use is verified by both self-validation and live pipeline execution. The

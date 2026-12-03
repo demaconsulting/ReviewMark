@@ -1038,20 +1038,94 @@ public class ContextTests
 
     /// <summary>
     ///     Test that Context.Create throws InvalidOperationException when the log file path
-    ///     cannot be opened because its parent directory does not exist.
+    ///     cannot be opened because its folder cannot be created (an existing file has the folder's name).
     /// </summary>
     [Fact]
     public void Context_Create_LogFlag_InvalidPath_ThrowsInvalidOperationException()
     {
-        // Arrange — construct a path whose parent directory does not exist
-        var invalidLogPath = Path.Combine(
-            Path.GetTempPath(),
-            $"nonexistent_dir_{Guid.NewGuid():N}",
-            "reviewmark.log");
+        // Arrange — a file that stands where the folder of the log file must be
+        using var tempDir = new TestDirectory();
+        var blockingFile = Path.Combine(tempDir.DirectoryPath, "blocking.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+        var invalidLogPath = Path.Combine(blockingFile, "reviewmark.log");
 
         // Act & Assert — Context.Create should throw InvalidOperationException when the
-        // log file cannot be opened because the parent directory is missing
-        Assert.Throws<InvalidOperationException>(() => Context.Create(["--log", invalidLogPath]));
+        // folder of the log file cannot be created
+        var exception = Assert.Throws<InvalidOperationException>(() => Context.Create(["--log", invalidLogPath]));
+        Assert.StartsWith("Failed to open log file", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that --log creates the folder of the log file when it does not exist.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_MissingFolder_CreatesLogFile()
+    {
+        // Arrange — a log file path below a folder that does not exist
+        using var tempDir = new TestDirectory();
+        var logFile = Path.Combine(tempDir.DirectoryPath, "missing", "output.log");
+
+        // Act — open the log and write to it
+        using (var context = Context.Create(["--log", logFile]))
+        {
+            context.WriteLine("Test message");
+        }
+
+        // Assert — the folder and the log file were created
+        Assert.Contains("Test message", File.ReadAllText(logFile));
+    }
+
+    /// <summary>
+    ///     Test that an argument error message is exactly the intended text, with no parameter-name suffix.
+    /// </summary>
+    [Fact]
+    public void Context_Create_DepthFlag_AboveMaximum_MessageHasNoParameterName()
+    {
+        // Act — give a depth above the maximum
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--depth", "6"]));
+
+        // Assert — the message is the intended text only, as Program prints it to the user
+        Assert.Equal("--depth cannot be greater than 5", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool given in place of the --log value is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException()
+    {
+        // Act — give another option of the tool where the log file name belongs
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--log", "--silent"]));
+
+        // Assert — the usual missing-value error is reported instead of taking '--silent' as the file name
+        Assert.Equal("--log requires a filename argument", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool given in place of the --plan value is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_PlanFlag_FollowedByOption_ThrowsArgumentException()
+    {
+        // Act — give another option of the tool where the plan file name belongs
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--plan", "--report", "report.md"]));
+
+        // Assert — the usual missing-value error is reported
+        Assert.Equal("--plan requires a filename argument", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that a value starting with '-' that is not an option of the tool is still accepted.
+    /// </summary>
+    [Fact]
+    public void Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile()
+    {
+        // Act — give a file name that starts with '-' but is not an option name
+        using var context = Context.Create(["--results", "-results.trx"]);
+
+        // Assert — the value is taken as the file name
+        Assert.Equal("-results.trx", context.ResultsFile);
+        Assert.Equal(0, context.ExitCode);
     }
 
     /// <summary>

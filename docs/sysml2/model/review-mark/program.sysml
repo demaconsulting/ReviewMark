@@ -1,5 +1,6 @@
 package ReviewMark_Program {
     private import SoftwareItemMetadata::*;
+    private import OtsDependencies::*;
 
     part def Program {
         doc /* Process entry point; constructs the execution context and dispatches to subsystems. */
@@ -12,4 +13,7 @@ package ReviewMark_Program {
             requirementFiles = ("docs/reqstream/review-mark/program.yaml");
         }
     }
+
+    // Classifies YamlException as an expected error in IsExpectedError.
+    dependency Program to OtsDependencies::YamlDotNet;
 }

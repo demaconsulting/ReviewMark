@@ -18,6 +18,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using DemaConsulting.ReviewMark.Indexing;
+
 namespace DemaConsulting.ReviewMark.Cli;
 
 /// <summary>
@@ -178,7 +180,7 @@ internal sealed class Context : IDisposable
     /// <param name="args">Command-line arguments.</param>
     /// <returns>A new Context instance.</returns>
     /// <exception cref="ArgumentException">Thrown when arguments are invalid.</exception>
-    /// <exception cref="InvalidOperationException">Thrown when the log file specified by <c>--log</c> cannot be opened (e.g., parent directory does not exist or access is denied).</exception>
+    /// <exception cref="InvalidOperationException">Thrown when the log file specified by <c>--log</c> cannot be opened (e.g., its folder cannot be created or access is denied).</exception>
     public static Context Create(string[] args)
     {
         // Validate input
@@ -221,11 +223,19 @@ internal sealed class Context : IDisposable
     ///     Opens the log file for writing
     /// </summary>
     /// <param name="logFile">Log file path</param>
-    /// <exception cref="InvalidOperationException">Thrown when the log file cannot be opened due to a file-system error.</exception>
+    /// <remarks>
+    ///     The folder of the log file is created when it does not exist.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    ///     Thrown when the folder cannot be created or the log file cannot be opened due to a file-system error.
+    /// </exception>
     private void OpenLogFile(string logFile)
     {
         try
         {
+            // Create the folder of the log file when it does not exist
+            PathHelpers.CreateParentDirectory(logFile);
+
             // Open with AutoFlush enabled so log entries are immediately written to disk
             // even if the application terminates unexpectedly before Dispose is called
             _logWriter = new StreamWriter(logFile, append: false) { AutoFlush = true };
@@ -244,6 +254,34 @@ internal sealed class Context : IDisposable
     /// </summary>
     private sealed class ArgumentParser
     {
+        /// <summary>
+        ///     Every option name the parser accepts; keep in step with <see cref="ParseArgument"/>.
+        /// </summary>
+        /// <remarks>
+        ///     An option that takes a value must not swallow another option of the tool as that value
+        ///     (for example <c>--log --silent</c>), so the next token is checked against this exact list.
+        ///     Other values that start with <c>-</c> are still accepted.
+        /// </remarks>
+        private static readonly HashSet<string> KnownOptions = new(StringComparer.Ordinal)
+        {
+            "-v", "--version",
+            "-?", "-h", "--help",
+            "--silent",
+            "--validate",
+            "--lint",
+            "--log",
+            "--depth",
+            "--result", "--results",
+            "--definition",
+            "--plan", "--plan-depth",
+            "--report", "--report-depth",
+            "--index",
+            "--dir",
+            "--enforce",
+            "--elaborate",
+            "--affected"
+        };
+
         /// <summary>
         ///     Gets a value indicating whether the version flag was specified.
         /// </summary>
@@ -401,7 +439,7 @@ internal sealed class Context : IDisposable
                     Depth = GetRequiredIntArgument(arg, args, index);
                     if (Depth > 5)
                     {
-                        throw new ArgumentException($"{arg} cannot be greater than 5", nameof(args));
+                        throw new ArgumentException($"{arg} cannot be greater than 5");
                     }
 
                     return index + 1;
@@ -423,7 +461,7 @@ internal sealed class Context : IDisposable
                     PlanDepth = GetRequiredIntArgument(arg, args, index);
                     if (PlanDepth > 5)
                     {
-                        throw new ArgumentException($"{arg} cannot be greater than 5", nameof(args));
+                        throw new ArgumentException($"{arg} cannot be greater than 5");
                     }
 
                     return index + 1;
@@ -436,7 +474,7 @@ internal sealed class Context : IDisposable
                     ReportDepth = GetRequiredIntArgument(arg, args, index);
                     if (ReportDepth > 5)
                     {
-                        throw new ArgumentException($"{arg} cannot be greater than 5", nameof(args));
+                        throw new ArgumentException($"{arg} cannot be greater than 5");
                     }
 
                     return index + 1;
@@ -474,11 +512,15 @@ internal sealed class Context : IDisposable
         /// <param name="index">Current index</param>
         /// <param name="description">Description of what's required</param>
         /// <returns>Argument value</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the value is missing or is one of the tool's own option names.
+        /// </exception>
         private static string GetRequiredStringArgument(string arg, string[] args, int index, string description)
         {
-            if (index >= args.Length)
+            // A missing value, or another option of the tool in its place, is a missing value
+            if (index >= args.Length || KnownOptions.Contains(args[index]))
             {
-                throw new ArgumentException($"{arg} requires {description}", nameof(args));
+                throw new ArgumentException($"{arg} requires {description}");
             }
 
             return args[index];
@@ -498,7 +540,7 @@ internal sealed class Context : IDisposable
             var value = GetRequiredStringArgument(arg, args, index, description);
             if (string.IsNullOrWhiteSpace(value) || value.StartsWith("--", StringComparison.Ordinal))
             {
-                throw new ArgumentException($"{arg} requires {description}", nameof(args));
+                throw new ArgumentException($"{arg} requires {description}");
             }
 
             return value;
@@ -516,7 +558,7 @@ internal sealed class Context : IDisposable
             var value = GetRequiredStringArgument(arg, args, index, "a positive integer argument");
             if (!int.TryParse(value, out var intValue) || intValue < 1)
             {
-                throw new ArgumentException($"{arg} requires a positive integer argument", nameof(args));
+                throw new ArgumentException($"{arg} requires a positive integer argument");
             }
 
             return intValue;

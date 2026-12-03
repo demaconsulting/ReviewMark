@@ -71,8 +71,8 @@ examples:
     expect: 'needs-review'
 ---
 {{tool}} {{version}} is a .NET tool.
-It writes only the files that options name, `index.json` for `--index`,
-and a temporary folder that `--validate` uses.
+It writes only the files that options name (creating their folders),
+`index.json` for `--index`, and a temporary folder that `--validate` uses.
 
 1. **Install it.** The tool needs the .NET 10 SDK or later. For a
    repository or CI, install it as a local tool. Run the commands

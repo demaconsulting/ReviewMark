@@ -34,14 +34,27 @@ attribute is present. Stateless and thread-safe.
 `Context.Create` would reject it, and when the help command answers, `Main` returns its exit code
 (see *Help Command* in the *ReviewMark Design*). Otherwise it
 creates a `Context` instance via `Context.Create(args)` inside a `using` block, calls
-`Program.Run(context)`, and returns `context.ExitCode`. Uses a three-tier exception
+`Program.Run(context)`, and returns `context.ExitCode`. Uses a two-tier exception
 handler:
 
 | Exception | Action |
 | --- | --- |
-| `ArgumentException` | Write `"Error: {message}"` to `Console.Error`; return 1 |
-| `InvalidOperationException` | Write `"Error: {message}"` to `Console.Error`; return 1 |
+| `IsExpectedError` returns true | Write `"Error: {message}"` to `Console.Error`; return 1 |
 | Any other exception | Write `"Unexpected error: {message}"` to `Console.Error`; rethrow |
+
+**`Program.IsExpectedError(Exception ex)`**
+
+- *Parameters*: `Exception ex` — the exception that reached `Main`; not null
+- *Returns*: `bool` — true for `ArgumentException`, `InvalidOperationException`, `IOException`
+  (and its subclasses, such as `FileNotFoundException`), `UnauthorizedAccessException`,
+  `FormatException`, `InvalidDataException`, and the parser and network exceptions ReviewMark
+  uses (`YamlException`, `JsonException`, `HttpRequestException`); false otherwise
+- *Preconditions*: None
+- *Postconditions*: None; the method has no side effects
+
+The listed failures are caused by what the user supplied (arguments, files, definition, or
+evidence index), so they are reported as a plain error rather than as a defect. The list lives in
+this one predicate.
 
 **`Program.Run(Context context)`**
 
@@ -86,7 +99,8 @@ prints a usage hint.
 Calls `ReviewIndex.Scan(directory, context.IndexPaths, onWarning: context.WriteLine)`,
 then writes the index to `index.json` via `ReviewIndex.Save()`. Emits progress messages
 before and after the scan. Per-file scan failures are forwarded as warnings via
-`context.WriteLine()`. Write failures propagate as `InvalidOperationException`.
+`context.WriteLine()`. `ReviewIndex.Save()` creates the folder of the index file when it is missing;
+write failures propagate as `InvalidOperationException`.
 
 **`Program.RunDefinitionLogic(Context context, string directory, string definitionFile)`**
 
@@ -96,10 +110,16 @@ Loads the configuration via `ReviewMarkConfiguration.Load()`, reports lint issue
 always written to stderr, even with `--silent`), and stops if `Configuration` is null. Then:
 
 - If `--plan`: generates the Review Plan via `PublishReviewPlan(directory, context.PlanDepth)`,
-  writes it to `context.PlanFile`, and calls `HandleIssues()`.
+  creates the folder of `context.PlanFile` with `PathHelpers.CreateParentDirectory()` when it is
+  missing, writes the plan to it, and calls `HandleIssues()`. A failure from either step for which
+  `IsOutputWriteError` returns true (`IOException` and its subclasses such as `PathTooLongException`,
+  `UnauthorizedAccessException`, or a malformed path: `ArgumentException`, `NotSupportedException`) is
+  wrapped in `InvalidOperationException` ("Failed to write review plan ...").
 - If `--report`: loads the evidence index via `ReviewIndex.Load(config.EvidenceSource)`,
   generates the Review Report via `PublishReviewReport(index, directory, context.ReportDepth)`,
-  writes it to `context.ReportFile`, and calls `HandleIssues()`.
+  creates the folder of `context.ReportFile` the same way, writes the report to it, and calls
+  `HandleIssues()`. File failures are wrapped in `InvalidOperationException` ("Failed to write
+  review report ...").
 - If `--elaborate`: calls `config.ElaborateReviewSet(context.ElaborateId, directory)` and
   writes the result to the console; catches `ArgumentException` for unknown IDs and calls
   `context.WriteError($"Error: {ex.Message}")`.
@@ -155,6 +175,7 @@ If `hasIssues` is false, does nothing. If `context.Enforce` is true, calls
 | --- | --- | --- |
 | `ArgumentException` | `Context.Create()` | Caught in `Main()`; return 1 |
 | `InvalidOperationException` | `Context.Create()`, `RunDefinitionLogic()` | Caught in `Main()`; return 1 |
+| File, data, parser, or HTTP exception | Any subsystem | Caught in `Main()`; return 1 |
 | `ArgumentException` | `ElaborateReviewSet()` | Caught in `RunDefinitionLogic()`; sent to `context.WriteError()` |
 | Any other exception | Unexpected failure | Message to `Console.Error`; rethrown |
 
@@ -165,6 +186,9 @@ Exception details:
   file I/O failures and an unreadable `--affected` list or stdin. `Main()` writes the message to `Console.Error` and
   returns 1.
 - `ElaborateReviewSet()` throws `ArgumentException` for an unknown review-set ID.
+- `Main()` catches every exception for which `IsExpectedError` returns true. Any other exception that escapes, such as
+  an `IOException` from reading a file under review, is classified by `IsExpectedError`; an expected failure is written
+  as `"Error: {message}"` with exit code 1.
 - Any other exception is written to `Console.Error` as `"Unexpected error: {message}"` and rethrown. Unhandled
   exceptions are outside the 0/1 exit-code contract.
 

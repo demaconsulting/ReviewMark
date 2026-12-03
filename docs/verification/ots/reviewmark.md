@@ -2,7 +2,7 @@
 
 ### Verification Approach
 
-This repository pins DemaConsulting.ReviewMark version 1.2.0 in the local tool
+This repository pins DemaConsulting.ReviewMark version 2.0.0-beta.2 in the local tool
 manifest and also verifies the ReviewMark executable as an OTS build tool
 within its own compliance pipeline. Fitness for use is shown by a
 combination of self-validation, CI execution, and repository integration tests.

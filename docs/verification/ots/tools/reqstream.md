@@ -2,7 +2,7 @@
 
 ### Verification Approach
 
-This repository pins DemaConsulting.ReqStream version 1.10.0 in the local tool
+This repository pins DemaConsulting.ReqStream version 2.0.0-beta.2 in the local tool
 manifest and uses that CLI as the final requirements traceability gate in the
 `build-docs` job of `build.yaml`. Fitness for use is
 verified by both self-validation and live enforcement. The `Run ReqStream

@@ -20,24 +20,16 @@ Local items:
 
 - **ReviewMark**: system, subsystem, and unit design for all local components.
 
-OTS items:
+Runtime OTS items (shipped with ReviewMark), with integration and usage design:
 
-- **BuildMark**: integration and usage design.
-- **DemaConsulting.HelpCards**: integration and usage design.
-- **DemaConsulting.TestResults**: integration and usage design.
-- **FileAssert**: integration and usage design.
-- **Microsoft.Extensions.FileSystemGlobbing**: integration and usage design.
-- **Pandoc**: integration and usage design.
-- **PdfPig**: integration and usage design.
-- **ReqStream**: integration and usage design.
-- **ReviewMark**: integration and usage design.
-- **SarifMark**: integration and usage design.
-- **SonarMark**: integration and usage design.
-- **SysML2Tools**: integration and usage design.
-- **VersionMark**: integration and usage design.
-- **WeasyPrint**: integration and usage design.
-- **xUnit**: integration and usage design.
-- **YamlDotNet**: integration and usage design.
+- **DemaConsulting.HelpCards**
+- **DemaConsulting.TestResults**
+- **Microsoft.Extensions.FileSystemGlobbing**
+- **PdfPig**
+- **YamlDotNet**
+
+OTS tools (never shipped) are shown in the Toolchain of *OTS Dependencies*. Design pages are optional
+for tools; SysML2Tools is the only tool with one.
 
 The following topics are out of scope:
 
@@ -96,15 +88,14 @@ Each in-house software item has corresponding artifacts in parallel directory tr
 - Source code: `src/DemaConsulting.ReviewMark/.../{Item}.cs`
 - Tests: `test/DemaConsulting.ReviewMark.Tests/.../{Item}Tests.cs`
 
-OTS items have integration/usage design docs at `docs/design/ots/{ots-name}.md` describing how
-ReviewMark integrates the third-party library or tool; their artifacts sit parallel to system
-folders:
+Runtime OTS items have integration/usage design docs at `docs/design/ots/{ots-name}.md` describing
+how ReviewMark integrates the third-party library; their artifacts sit parallel to system folders:
 
 - Requirements: `docs/reqstream/ots/{ots-name}.yaml`
-- Design: `docs/design/ots/{ots-name}.md` *(present for runtime library and tooling integrations
-  with local integration surface to describe; some pipeline-only tools have no design page since
-  there is no local integration code)*
+- Design: `docs/design/ots/{ots-name}.md`
 - Verification: `docs/verification/ots/{ots-name}.md`
+- OTS tools use the same paths under an `ots/tools/` subfolder; their design page is optional and
+  present only for SysML2Tools
 
 Review-sets: defined in `.reviewmark.yaml`
 

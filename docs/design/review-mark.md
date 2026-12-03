@@ -136,9 +136,19 @@ API, or graphical interface.
 - *Constraints*: Exit code 0 always means success; exit code 1 always means failure or
   enforcement violation (the `help` command also uses 2 and 70; see *Help Command*).
   Unrecognized arguments cause the process to exit with code 1 and write a descriptive error
-  to stderr. Argument errors are found before `--silent` and `--log` take effect, so they are
-  always printed and never logged. The `help` command is accepted as the first argument
-  (see *Help Command*).
+  to stderr. An option that takes a value does not accept another option of the tool as that
+  value (`--log --silent` reports that `--log` needs a filename). The `help` command is accepted
+  as the first argument (see *Help Command*).
+- *Error reporting and `--silent`/`--log`*: argument errors, and a log file that cannot be
+  opened, are found while the `Context` is being created, before `--silent` and `--log` take
+  effect, so they are always printed to stderr and never logged. Every error found after that is
+  reported through `Context.WriteError`: `--silent` hides it from the console, `--log` records
+  it, and the exit code is 1 either way. An expected failure that escapes to `Program.Main` (an
+  argument, operation, file-system, bad-data, YAML, JSON, or HTTP exception) is printed to stderr
+  as `Error: {message}` with exit code 1, like an argument error.
+- *Output files*: the folder of every output file (`--log`, `--results`, `--plan`, `--report`,
+  and `index.json`) is created when it does not exist; a folder that cannot be created, or a file
+  that cannot be written, is an error with exit code 1.
 
 **Help Command**: Built-in help, answered from help cards embedded in the tool assembly.
 
@@ -153,7 +163,8 @@ API, or graphical interface.
 
 ## Dependencies
 
-ReviewMark depends on the following OTS software items:
+ReviewMark depends on the following runtime OTS software items (the build, test, and documentation
+tools are not dependencies of the system; they are listed in the Toolchain of *OTS Dependencies*):
 
 - **YamlDotNet**: YAML deserialization used by the Configuration subsystem to parse
   `.reviewmark.yaml` — see *YamlDotNet Integration Design*
@@ -233,3 +244,5 @@ Current (i.e., is Stale, Missing, or Failed).
 - **Exit code semantics**: exit code 0 always means success; exit code 1 always means
   failure or enforcement violation; no other exit codes are used, except by the `help`
   command (see *Help Command*)
+- **Output folders**: every output file path is passed to `PathHelpers.CreateParentDirectory`
+  before the file is written, so a missing folder is created the same way for every output

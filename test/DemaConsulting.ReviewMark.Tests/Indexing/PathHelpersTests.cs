@@ -452,4 +452,77 @@ public class PathHelpersTests
             PathHelpers.SafePathCombine(basePath, relativePath!));
 #pragma warning restore CS8604
     }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory creates every missing folder of an output file path.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_MissingFolder_CreatesFolder()
+    {
+        // Arrange — a file path two folder levels below a folder that does not exist
+        using var tempDir = new TestDirectory();
+        var filePath = Path.Combine(tempDir.DirectoryPath, "missing", "sub", "output.log");
+
+        // Act — create the folder of the file
+        PathHelpers.CreateParentDirectory(filePath);
+
+        // Assert — the folder exists and the file itself was not created
+        Assert.True(Directory.Exists(Path.Combine(tempDir.DirectoryPath, "missing", "sub")));
+        Assert.False(File.Exists(filePath));
+    }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory leaves an existing folder and its files as they are.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_ExistingFolder_KeepsContents()
+    {
+        // Arrange — an existing folder that already holds a file
+        using var tempDir = new TestDirectory();
+        var existingFile = Path.Combine(tempDir.DirectoryPath, "existing.txt");
+        File.WriteAllText(existingFile, "keep");
+
+        // Act — ask for the folder of a new file in the same folder
+        PathHelpers.CreateParentDirectory(Path.Combine(tempDir.DirectoryPath, "output.log"));
+
+        // Assert — the existing file is unchanged
+        Assert.Equal("keep", File.ReadAllText(existingFile));
+    }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory throws IOException when a file has the name of the folder.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_FolderIsFile_ThrowsIOException()
+    {
+        // Arrange — a file that stands where the folder of the output file must be
+        using var tempDir = new TestDirectory();
+        var blockingFile = Path.Combine(tempDir.DirectoryPath, "blocking.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+
+        // Act & Assert — the folder cannot be created
+        Assert.ThrowsAny<IOException>(() =>
+            PathHelpers.CreateParentDirectory(Path.Combine(blockingFile, "output.log")));
+    }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory throws ArgumentNullException when filePath is null.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_NullPath_ThrowsArgumentNullException()
+    {
+        // Act & Assert — a null filePath throws ArgumentNullException
+        Assert.Throws<ArgumentNullException>(() => PathHelpers.CreateParentDirectory(null!));
+    }
+
+    /// <summary>
+    ///     Test that CreateParentDirectory throws ArgumentException when filePath is empty or blank.
+    /// </summary>
+    [Fact]
+    public void PathHelpers_CreateParentDirectory_EmptyPath_ThrowsArgumentException()
+    {
+        // Act & Assert — an empty or blank path names no file and is rejected
+        Assert.Throws<ArgumentException>(() => PathHelpers.CreateParentDirectory(""));
+        Assert.Throws<ArgumentException>(() => PathHelpers.CreateParentDirectory("   "));
+    }
 }
