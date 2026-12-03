@@ -81,19 +81,20 @@ sections:
           required for a change, and a review report documenting the reviews actually
           completed, provides objective, auditable evidence that the review process
           was followed, supporting compliance and quality assurance activities.
-          Because this repository builds ReviewMark itself, an earlier released
-          version of the tool is used in CI to scan, plan, report, and enforce
-          review coverage for the repository's own source (a project cannot treat
-          its own package as OTS).
+          Because this repository builds ReviewMark itself, CI plans, reports, and lints
+          the reviews of the repository's own source with the ReviewMark package built by
+          the same run, only after that package has passed its unit tests and its
+          `--validate` self-validation. The evidence is therefore carried by the tool's
+          own system requirements and their tests, not by an earlier release.
           This requirement is satisfied by its children: it is a non-atomic (grouping)
           requirement, and verification evidence is carried by each atomic child requirement's
           tests.
         tags: [quality]
         children:
-          - ReviewMark-OTS-ReviewMark-Scan
-          - ReviewMark-OTS-ReviewMark-Enforce
-          - ReviewMark-OTS-ReviewMark-Plan
-          - ReviewMark-OTS-ReviewMark-Report
+          - ReviewMark-System-ReviewPlan
+          - ReviewMark-System-ReviewReport
+          - ReviewMark-System-Enforce
+          - ReviewMark-System-Validate
 
       - id: ReviewMark-Quality-DocumentationGeneration
         title: >-

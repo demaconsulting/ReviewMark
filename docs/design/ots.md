@@ -69,6 +69,6 @@ are in `ots/tools/`:
 - xUnit: unit-testing framework
 - YamlLint: YAML lint and auto-fix tool
 
-CI also runs an earlier release of ReviewMark itself to plan, report, and enforce the reviews of
-this repository. It is qualified in `docs/verification/ots/reviewmark.md` and is not part of the
-`Toolchain`.
+CI does not run an earlier release of ReviewMark: the `build-docs` job plans, reports, and lints the reviews of
+this repository with the ReviewMark package built by the same run, after the build and integration-test jobs have
+passed its unit tests and `--validate` self-validation, so ReviewMark is not part of the `Toolchain`.

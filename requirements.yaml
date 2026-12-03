@@ -17,7 +17,6 @@ includes:
   - docs/reqstream/review-mark/self-test.yaml
   - docs/reqstream/review-mark/self-test/validation.yaml
   - docs/reqstream/ots/tools/xunit.yaml
-  - docs/reqstream/ots/reviewmark.yaml
   - docs/reqstream/ots/tools/reqstream.yaml
   - docs/reqstream/ots/tools/buildmark.yaml
   - docs/reqstream/ots/tools/versionmark.yaml

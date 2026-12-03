@@ -343,12 +343,6 @@ reviews:
       - "docs/reqstream/ots/tools/reqstream.yaml"
       - "docs/verification/ots/tools/reqstream.md"
 
-  - id: OTS-ReviewMark
-    title: Review that ReviewMark Provides Required Functionality
-    paths:
-      - "docs/reqstream/ots/reviewmark.yaml"
-      - "docs/verification/ots/reviewmark.md"
-
   - id: OTS-SarifMark
     title: Review that SarifMark Provides Required Functionality
     paths:

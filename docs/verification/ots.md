@@ -34,7 +34,7 @@ as CI artifacts. Primary evidence includes:
 - Self-validation TRX files such as `artifacts/buildmark-self-validation.trx`,
   `artifacts/yamllint-self-validation.trx`, `artifacts/textlint-self-validation.trx`,
   `artifacts/lintmark-self-validation.trx`, `artifacts/canvasnet-self-validation.trx`,
-  `artifacts/versionmark-self-validation.trx`, `artifacts/reviewmark-self-validation.trx`,
+  `artifacts/versionmark-self-validation.trx`,
   `artifacts/sarifmark-self-validation.trx`, `artifacts/sonarmark-self-validation.trx`,
   `artifacts/sysml2tools-self-validation.trx`, and `artifacts/reqstream-self-validation.trx`
 - `dotnet test` TRX output from the repository test projects, which provides evidence for xUnit
