@@ -45,7 +45,7 @@ and pass/fail result, then use them as compliance evidence, PDF documents, and a
 - 📖 **Built-in Help** - `reviewmark help` serves help topics ([DemaConsulting.HelpCards][link-helpcards]) with
   runnable examples, search, and JSON output for AI agents
 - 🌐 **Multi-Platform** - Builds and runs on Windows, Linux, and macOS
-- 🎯 **Multi-Runtime** - Targets .NET 10 and 11
+- 🎯 **Multi-Runtime** - Targets the `net10.0` and `net11.0` frameworks
 - 🚀 **CI/CD Integration** - Automate review evidence generation in your pipelines
 - 📜 **Continuous Compliance** - Proves file coverage and currency ([Continuous Compliance][link-continuous-compliance])
 
@@ -110,7 +110,7 @@ evidence indexing, and compliance report formats.
 
 ## Installation
 
-ReviewMark requires a .NET 10 or 11 SDK.
+Install the latest .NET SDK; the .NET host reports an error if the runtime is too old.
 
 ```bash
 dotnet tool install -g DemaConsulting.ReviewMark

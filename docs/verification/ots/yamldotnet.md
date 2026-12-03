@@ -2,7 +2,7 @@
 
 ### Verification Approach
 
-ReviewMark uses YamlDotNet 17.1.0, referenced from `DemaConsulting.ReviewMark.csproj`, to
+ReviewMark uses YamlDotNet, at the version referenced from `DemaConsulting.ReviewMark.csproj`, to
 deserialize `.reviewmark.yaml` content in the Configuration subsystem. The integration surface is
 `ReviewMarkConfigurationHelpers.DeserializeRaw()`, which builds a deserializer with
 `NullNamingConvention`, `IgnoreUnmatchedProperties()`, and `YamlMember` aliases so hyphenated YAML

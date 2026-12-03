@@ -2,7 +2,7 @@
 
 ### Verification Approach
 
-ReviewMark uses DemaConsulting.TestResults 1.7.0, referenced from
+ReviewMark uses DemaConsulting.TestResults, at the version referenced from
 `DemaConsulting.ReviewMark.csproj`, to serialize self-validation output in the SelfTest subsystem.
 The integration surface is `Validation.WriteResultsFile()`, which selects
 `TrxSerializer.Serialize(testResults)` for `.trx` paths and `JUnitSerializer.Serialize(testResults)`
