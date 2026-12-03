@@ -1,5 +1,6 @@
 package ReviewMark_GlobMatcher {
     private import SoftwareItemMetadata::*;
+    private import OtsDependencies::*;
 
     part def GlobMatcher {
         doc /* File pattern matching using glob syntax. */
@@ -12,4 +13,7 @@ package ReviewMark_GlobMatcher {
             requirementFiles = ("docs/reqstream/review-mark/configuration/glob-matcher.yaml");
         }
     }
+
+    // Matches include and exclude glob patterns against the repository file tree.
+    dependency GlobMatcher to OtsDependencies::FileSystemGlobbing;
 }

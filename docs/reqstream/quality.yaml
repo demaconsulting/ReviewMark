@@ -68,6 +68,7 @@ sections:
         children:
           - ReviewMark-OTS-SarifMark
           - ReviewMark-OTS-SonarMark
+          - ReviewMark-OTS-SonarScanner-Analysis
 
       - id: ReviewMark-Quality-PeerReview
         title: >-
@@ -114,6 +115,8 @@ sections:
           - ReviewMark-Pandoc-ConvertMarkdown
           - ReviewMark-OTS-WeasyPrint
           - ReviewMark-OTS-FileAssert
+          - ReviewMark-OTS-CanvasNet-PandocFilter
+          - ReviewMark-OTS-CanvasNet-Render
 
       - id: ReviewMark-Quality-TestInfrastructure
         title: >-
@@ -169,3 +172,24 @@ sections:
           - ReviewMark-OTS-SysML2Tools-Lint
           - ReviewMark-OTS-SysML2Tools-Render
           - ReviewMark-OTS-SysML2Tools
+
+      - id: ReviewMark-Quality-Linting
+        title: >-
+          The repository's YAML, Markdown, and spelling shall be checked on every
+          CI run, and the build shall fail on any finding.
+        justification: |
+          Well-formed YAML, consistently formatted Markdown, and correct spelling keep the
+          configuration and the compliance documents trustworthy for maintainers and reviewers.
+          Checking them automatically on every CI run catches problems before they reach a
+          release, and an automatic local fix pass keeps routine formatting problems from
+          needing manual effort; fixing is never done by CI, which only reports findings.
+          This requirement is satisfied by its children: it is a non-atomic (grouping)
+          requirement, and verification evidence is carried by each atomic child requirement's
+          tests.
+        tags: [quality]
+        children:
+          - ReviewMark-OTS-YamlLint-Lint
+          - ReviewMark-OTS-YamlLint-Fix
+          - ReviewMark-OTS-LintMark-Lint
+          - ReviewMark-OTS-LintMark-Fix
+          - ReviewMark-OTS-TextLint-SpellCheck

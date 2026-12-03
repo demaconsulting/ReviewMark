@@ -29,24 +29,34 @@ Local items:
 - **Indexing** subsystem with **ReviewIndex** and **PathHelpers** units
 - **SelfTest** subsystem with **Validation** unit
 
-OTS items:
+Runtime OTS items (shipped with ReviewMark):
 
-- **BuildMark**
 - **DemaConsulting.HelpCards**
 - **DemaConsulting.TestResults**
-- **FileAssert**
 - **Microsoft.Extensions.FileSystemGlobbing**
-- **Pandoc**
 - **PdfPig**
+- **YamlDotNet**
+
+OTS tools (build, test, documentation, and compliance tooling that never ships):
+
+- **BuildMark**
+- **CanvasNet**
+- **FileAssert**
+- **LintMark**
+- **Pandoc**
 - **ReqStream**
-- **ReviewMark**
 - **SarifMark**
 - **SonarMark**
+- **SonarScanner**
 - **SysML2Tools**
+- **TextLint**
 - **VersionMark**
 - **WeasyPrint**
 - **xUnit**
-- **YamlDotNet**
+- **YamlLint**
+
+ReviewMark also qualifies an earlier release of its own package, which CI uses to plan, report,
+and enforce the reviews of this repository (**ReviewMark**, docs/verification/ots/reviewmark.md).
 
 Shared packages:
 
@@ -79,24 +89,32 @@ ReviewMark (System)
 └── SelfTest (Subsystem)
     └── Validation (Unit)
 
-OTS Software Items (integration and qualification evidence in docs/design/ots/ and
+Runtime OTS Items (integration and qualification evidence in docs/design/ots/ and
 docs/verification/ots/):
-├── BuildMark
 ├── DemaConsulting.HelpCards
 ├── DemaConsulting.TestResults
-├── FileAssert
 ├── Microsoft.Extensions.FileSystemGlobbing
-├── Pandoc
 ├── PdfPig
+└── YamlDotNet
+
+OTS Tools (Toolchain; qualification evidence in docs/verification/ots/tools/):
+├── BuildMark
+├── CanvasNet
+├── FileAssert
+├── LintMark
+├── Pandoc
 ├── ReqStream
-├── ReviewMark
 ├── SarifMark
 ├── SonarMark
+├── SonarScanner
 ├── SysML2Tools
+├── TextLint
 ├── VersionMark
 ├── WeasyPrint
 ├── xUnit
-└── YamlDotNet
+└── YamlLint
+
+Previous ReviewMark release (qualification evidence in docs/verification/ots/reviewmark.md)
 ```
 
 ## Companion Artifact Structure
@@ -171,6 +189,7 @@ folders:
 - Requirements: `docs/reqstream/ots/{ots-name}.yaml`
 - Design: `docs/design/ots/{ots-name}.md`
 - Verification: `docs/verification/ots/{ots-name}.md`
+- OTS tools use the same paths under an `ots/tools/` subfolder; their design page is optional
 
 Shared packages:
 

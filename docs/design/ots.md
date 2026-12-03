@@ -1,8 +1,8 @@
 # OTS Dependencies
 
 This section describes the overall integration strategy for the off-the-shelf (OTS) runtime
-libraries used by ReviewMark. Each OTS item's specific integration design is documented in
-`docs/design/ots/{name}.md`.
+libraries used by ReviewMark, and the OTS tools that build, test, and document it. Each runtime OTS
+item's specific integration design is documented in `docs/design/ots/{name}.md`.
 
 ## Selection Criteria
 
@@ -44,3 +44,31 @@ OTS items are selected based on the following criteria:
 - The full test suite is executed on every CI run (`dotnet test` in `build.yaml`)
 - Vendor release notes are reviewed before any OTS version upgrade; if a consumed feature
   changes, the affected design and verification documents are updated before merging the upgrade
+
+## OTS Tools
+
+OTS tools build, test, and document ReviewMark but never ship. They are parts of the `Toolchain` in
+`docs/sysml2/model/tools.sysml`, not of the system, and their requirements and verification documents
+are in `ots/tools/`:
+
+![OTS Tools](ToolchainView.svg)
+
+- BuildMark: build-notes documentation tool
+- CanvasNet: diagram rendering Pandoc filter and image tool
+- FileAssert: document assertion tool
+- LintMark: Markdown lint and auto-fix tool
+- Pandoc: Markdown-to-HTML conversion tool
+- ReqStream: requirements traceability tool
+- SarifMark: SARIF report conversion tool
+- SonarMark: SonarCloud quality report tool
+- SonarScanner: SonarCloud analysis submission tool
+- SysML2Tools: architecture model validation and diagram rendering tool (*SysML2Tools OTS Design*)
+- TextLint: spell-check tool
+- VersionMark: tool-version documentation tool
+- WeasyPrint: HTML-to-PDF conversion tool
+- xUnit: unit-testing framework
+- YamlLint: YAML lint and auto-fix tool
+
+CI also runs an earlier release of ReviewMark itself to plan, report, and enforce the reviews of
+this repository. It is qualified in `docs/verification/ots/reviewmark.md` and is not part of the
+`Toolchain`.

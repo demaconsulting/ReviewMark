@@ -153,7 +153,8 @@ API, or graphical interface.
 
 ## Dependencies
 
-ReviewMark depends on the following OTS software items:
+ReviewMark depends on the following runtime OTS software items (the build, test, and documentation
+tools are not dependencies of the system; they are listed in the Toolchain of *OTS Dependencies*):
 
 - **YamlDotNet**: YAML deserialization used by the Configuration subsystem to parse
   `.reviewmark.yaml` — see *YamlDotNet Integration Design*

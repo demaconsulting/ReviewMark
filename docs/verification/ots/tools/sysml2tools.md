@@ -47,6 +47,13 @@ against a known-good model fixture as part of its built-in self-test suite.
 
 **Expected**: Exits 0 and produces a non-empty SVG file for the fixture's declared view.
 
+#### SysML2Tools_DesignDiagramsSvg
+
+**Scenario**: After the `build-docs` job renders the views of the real ReviewMark model, FileAssert
+checks `docs/design/generated/` for the SVG of every declared view, including `ToolchainView`.
+
+**Expected**: Each SVG file exists, is not empty, and has an `svg` root element.
+
 ### Acceptance Criteria
 
 N/A - Acceptance criteria are managed at the system integration level. This OTS item is considered

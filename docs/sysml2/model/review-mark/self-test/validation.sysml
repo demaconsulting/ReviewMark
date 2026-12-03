@@ -1,5 +1,6 @@
 package ReviewMark_Validation {
     private import SoftwareItemMetadata::*;
+    private import OtsDependencies::*;
 
     part def Validation {
         doc /* Self-validation test runner. */
@@ -12,4 +13,7 @@ package ReviewMark_Validation {
             requirementFiles = ("docs/reqstream/review-mark/self-test/validation.yaml");
         }
     }
+
+    // Writes the self-validation results as TRX or JUnit XML.
+    dependency Validation to OtsDependencies::DemaConsultingTestResults;
 }

@@ -1,8 +1,9 @@
 # OTS Verification
 
 This section describes the overall qualification strategy for off-the-shelf software used by
-ReviewMark. The per-item files under `docs/verification/ots/` provide the detailed verification
-approach and requirements coverage for each individual OTS software item.
+ReviewMark. The per-item files under `docs/verification/ots/` (runtime OTS items) and
+`docs/verification/ots/tools/` (OTS tools) provide the detailed verification approach and
+requirements coverage for each individual OTS software item.
 
 ## Verification Strategy
 
@@ -15,13 +16,15 @@ ReviewMark uses three complementary approaches to verify OTS software items.
   verified through the HelpCommand unit tests and the help integration tests.
 - xUnit is qualified through successful execution of the ReviewMark test suites and their TRX
   outputs because the repository depends on xUnit for test discovery, execution, and reporting.
-- Tooling OTS items such as BuildMark, ReqStream, ReviewMark, SarifMark, SonarMark,
-  VersionMark, Pandoc, WeasyPrint, SysML2Tools, and FileAssert are verified through a combination
-  of self-validation (`--validate`) and output assertions in the GitHub Actions workflow defined in
-  `.github/workflows/build.yaml`.
+- OTS tools such as BuildMark, CanvasNet, FileAssert, LintMark, Pandoc, ReqStream, SarifMark,
+  SonarMark, SysML2Tools, TextLint, VersionMark, WeasyPrint, and YamlLint are verified through a
+  combination of self-validation (`--validate`) and output assertions in the GitHub Actions workflow
+  defined in `.github/workflows/build.yaml`. SonarScanner has no self-validation; a FileAssert check
+  confirms that it submitted the analysis of the build. The earlier ReviewMark release that CI uses
+  is verified the same way.
 
 The detailed evidence source and requirement mapping for each component are recorded in the
-companion files under `docs/verification/ots/`.
+companion files under `docs/verification/ots/` and `docs/verification/ots/tools/`.
 
 ## Qualification Evidence
 
@@ -29,6 +32,8 @@ Qualification evidence is collected automatically by `.github/workflows/build.ya
 as CI artifacts. Primary evidence includes:
 
 - Self-validation TRX files such as `artifacts/buildmark-self-validation.trx`,
+  `artifacts/yamllint-self-validation.trx`, `artifacts/textlint-self-validation.trx`,
+  `artifacts/lintmark-self-validation.trx`, `artifacts/canvasnet-self-validation.trx`,
   `artifacts/versionmark-self-validation.trx`, `artifacts/reviewmark-self-validation.trx`,
   `artifacts/sarifmark-self-validation.trx`, `artifacts/sonarmark-self-validation.trx`,
   `artifacts/sysml2tools-self-validation.trx`, and `artifacts/reqstream-self-validation.trx`
@@ -39,7 +44,8 @@ as CI artifacts. Primary evidence includes:
   `artifacts/fileassert-design.trx`, `artifacts/fileassert-verification.trx`,
   `artifacts/fileassert-user-guide.trx`, `artifacts/fileassert-self-validation.trx`, and
   `artifacts/fileassert-requirements.trx`, which confirm Pandoc and WeasyPrint produced the
-  expected documents and metadata
+  expected documents and metadata, and `artifacts/fileassert-sonarscanner-{os}.trx`, which confirms
+  SonarScanner submitted its analysis
 - VersionMark capture artifacts that record the exact OTS tool versions used during the build and
   support upgrade impact assessment
 
