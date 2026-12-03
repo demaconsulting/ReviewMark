@@ -28,6 +28,7 @@ namespace DemaConsulting.ReviewMark.Tests;
 /// <summary>
 ///     Integration tests that run the ReviewMark application through dotnet.
 /// </summary>
+[Collection("ConsoleTests")]
 public class IntegrationTests
 {
     /// <summary>
@@ -1276,14 +1277,16 @@ public class IntegrationTests
     }
 
     /// <summary>
-    ///     Test that an invalid log file path causes Main() to return a non-zero exit code.
+    ///     Test that a log file whose folder cannot be created causes Main() to report an error with exit code 1.
     /// </summary>
     [Fact]
     public void ReviewMark_LogFlag_WithInvalidPath_ReturnsNonZero()
     {
-        // Arrange — construct a log path whose parent directory does not exist
-        var nonExistentDir = Path.Combine(Path.GetTempPath(), $"reviewmark_missing_{Guid.NewGuid()}");
-        var invalidLogPath = Path.Combine(nonExistentDir, "log.txt");
+        // Arrange — a file that stands where the folder of the log file must be
+        using var tempDir = new TestDirectory();
+        var blockingFile = Path.Combine(tempDir.DirectoryPath, "blocking.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+        var invalidLogPath = Path.Combine(blockingFile, "log.txt");
 
         // Act — Context.Create fails to open the log file and throws InvalidOperationException,
         //       which Main() catches and converts to exit code 1
@@ -1294,9 +1297,157 @@ public class IntegrationTests
             "--log",
             invalidLogPath);
 
-        // Assert — non-zero exit code and error message on stderr (captured by Runner)
-        Assert.NotEqual(0, exitCode);
-        Assert.Contains("Error", output);
+        // Assert — exit code 1 and a single error line on stderr (captured by Runner), not a crash
+        Assert.Equal(1, exitCode);
+        Assert.StartsWith("Error: Failed to open log file", output.Trim());
+        Assert.DoesNotContain("Unexpected error", output);
+    }
+
+    /// <summary>
+    ///     Test that --log, --results, --plan, and --report write into folders that do not exist yet, creating them.
+    /// </summary>
+    [Fact]
+    public void ReviewMark_OutputFiles_MissingFolder_CreatesFolders()
+    {
+        // Arrange — a definition file and output paths below folders that do not exist
+        using var tempDir = new TestDirectory();
+        var definitionFile = Path.Combine(tempDir.DirectoryPath, ".reviewmark.yaml");
+        File.WriteAllText(definitionFile, """
+            needs-review:
+              - "**/*.cs"
+            evidence-source:
+              type: none
+            reviews:
+              - id: Test-Review
+                title: Test review
+                paths:
+                  - "src/**/*.cs"
+            """);
+        var logFile = Path.Combine(tempDir.DirectoryPath, "logs", "tool.log");
+        var resultsFile = Path.Combine(tempDir.DirectoryPath, "results", "validation.trx");
+        var planFile = Path.Combine(tempDir.DirectoryPath, "out", "plan", "plan.md");
+        var reportFile = Path.Combine(tempDir.DirectoryPath, "out", "report", "report.md");
+
+        // Act — run validation with the log and results files in missing folders
+        var validateExitCode = Runner.Run(
+            out _,
+            "dotnet",
+            _dllPath,
+            "--validate",
+            "--log",
+            logFile,
+            "--results",
+            resultsFile);
+
+        // Act — write the plan and report into missing folders
+        var publishExitCode = Runner.Run(
+            out var publishOutput,
+            "dotnet",
+            _dllPath,
+            "--definition",
+            definitionFile,
+            "--plan",
+            planFile,
+            "--report",
+            reportFile);
+
+        // Assert — success, and every file was written into its new folder
+        Assert.Equal(0, validateExitCode);
+        Assert.Contains("Total Tests:", File.ReadAllText(logFile));
+        Assert.Contains("<TestRun", File.ReadAllText(resultsFile));
+        Assert.Equal(0, publishExitCode);
+        Assert.True(File.Exists(planFile), publishOutput);
+        Assert.True(File.Exists(reportFile), publishOutput);
+    }
+
+    /// <summary>
+    ///     Test that a results folder that cannot be created is reported as an error with exit code 1.
+    /// </summary>
+    [Fact]
+    public void ReviewMark_ResultsFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange — a file that stands where the folder of the results file must be
+        using var tempDir = new TestDirectory();
+        var blockingFile = Path.Combine(tempDir.DirectoryPath, "blocking.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+
+        // Act — run validation with the results file inside the blocking file
+        var exitCode = Runner.Run(
+            out var output,
+            "dotnet",
+            _dllPath,
+            "--validate",
+            "--results",
+            Path.Combine(blockingFile, "validation.trx"));
+
+        // Assert — the tests ran, the write failure is an error line, and the exit code is 1, not a crash
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Total Tests:", output);
+        Assert.Contains("Error: Failed to write results file:", output);
+        Assert.DoesNotContain("Unexpected error", output);
+    }
+
+    /// <summary>
+    ///     Test that a review plan folder that cannot be created is reported as an error with exit code 1.
+    /// </summary>
+    [Fact]
+    public void ReviewMark_PlanFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange — a definition file, and a file that stands where the folder of the plan file must be
+        using var tempDir = new TestDirectory();
+        var definitionFile = Path.Combine(tempDir.DirectoryPath, ".reviewmark.yaml");
+        File.WriteAllText(definitionFile, """
+            needs-review:
+              - "src/**/*.cs"
+            evidence-source:
+              type: none
+            reviews:
+              - id: Test-Review
+                title: Test review
+                paths:
+                  - "src/**/*.cs"
+            """);
+        var blockingFile = Path.Combine(tempDir.DirectoryPath, "blocking.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+
+        // Act — write the plan into the blocking file
+        var exitCode = Runner.Run(
+            out var output,
+            "dotnet",
+            _dllPath,
+            "--definition",
+            definitionFile,
+            "--plan",
+            Path.Combine(blockingFile, "plan.md"));
+
+        // Assert — the write failure is an error line and the exit code is 1, not a crash
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Error: Failed to write review plan", output);
+        Assert.DoesNotContain("Unexpected error", output);
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool given as the --log value is a missing-value error, not a file name.
+    /// </summary>
+    [Fact]
+    public void ReviewMark_LogFlag_FollowedByOption_ReportsMissingValue()
+    {
+        // Arrange — an empty working folder, so a stray file named '--silent' would be visible
+        using var tempDir = new TestDirectory();
+
+        // Act — run the tool with another option where the log file name belongs
+        var exitCode = Runner.RunInDirectory(
+            out var output,
+            tempDir.DirectoryPath,
+            "dotnet",
+            _dllPath,
+            "--log",
+            "--silent");
+
+        // Assert — exit code 1, the plain missing-value message, and no file created
+        Assert.Equal(1, exitCode);
+        Assert.Equal("Error: --log requires a filename argument", output.Trim());
+        Assert.Empty(Directory.GetFileSystemEntries(tempDir.DirectoryPath));
     }
 
     /// <summary>

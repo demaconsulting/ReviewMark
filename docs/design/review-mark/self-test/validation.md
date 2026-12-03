@@ -24,11 +24,15 @@ communicated through `Context.ExitCode`.
 Steps:
 
 1. Validates that `context` is not null.
-2. Prints a validation header to the console via `Context.WriteLine()`.
+2. Prints a validation header to the console via `Context.WriteLine()`: a table of tool version,
+   machine name, OS version, .NET runtime, and time stamp. The name and value column widths are
+   computed (at least 19 and 50 characters, wider for a longer entry) and used for the header,
+   separator, and every row, so all rows of the table have the same width.
 3. Executes each test case in sequence, writing per-test results inline.
 4. Writes a summary table to the console.
 5. Writes structured results to the configured output file (TRX or JUnit format) if
-   `Context.ResultsFile` is set; the format is inferred from the file extension.
+   `Context.ResultsFile` is set; the format is inferred from the file extension, and the folder
+   of the file is created with `PathHelpers.CreateParentDirectory()` when it does not exist.
 6. Calls `Context.WriteError()` for any test failure, causing `Context.ExitCode` to
    return a non-zero value.
 
@@ -50,7 +54,7 @@ covers the following 10 scenarios:
 
 - Unsupported `ResultsFile` extension: `WriteError` is called and no results file is
   written; the run continues but exits with a non-zero code.
-- I/O exceptions when writing the results file are caught, logged via `WriteError`, and
+- I/O exceptions when creating the folder of the results file or writing it are caught, logged via `WriteError`, and
   the run continues, but the process exits with a non-zero code.
 
 #### Dependencies

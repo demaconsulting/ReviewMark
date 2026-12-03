@@ -27,6 +27,7 @@ namespace DemaConsulting.ReviewMark.Tests.Configuration;
 ///     Subsystem integration tests for the Configuration subsystem
 ///     (ReviewMarkConfiguration + GlobMatcher working together).
 /// </summary>
+[Collection("ConsoleTests")]
 public sealed class ConfigurationTests : IDisposable
 {
     /// <summary>

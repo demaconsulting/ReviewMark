@@ -235,6 +235,56 @@ public class ValidationTests
     }
 
     /// <summary>
+    ///     Test that the header, separator, and every row of the validation information table have the same width.
+    /// </summary>
+    [Fact]
+    public void Validation_Run_InformationTable_AllRowsHaveSameWidth()
+    {
+        // Arrange — a log file to capture the silent context output
+        using var tempDir = new TestDirectory();
+        var logFile = Path.Combine(tempDir.DirectoryPath, "validation.log");
+        using (var context = Context.Create(["--silent", "--log", logFile]))
+        {
+            // Act — run validation, which writes the information table
+            Validation.Run(context);
+        }
+
+        // Assert — the header, separator, and all five value rows have one width
+        var rows = File.ReadAllLines(logFile)
+            .TakeWhile(line => !line.StartsWith("Total Tests:", StringComparison.Ordinal))
+            .Where(line => line.StartsWith("| ", StringComparison.Ordinal))
+            .ToList();
+        Assert.Equal(7, rows.Count);
+        Assert.All(rows, row => Assert.Equal(rows[0].Length, row.Length));
+        Assert.Contains(rows, row => row.StartsWith("| Time Stamp", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    ///     Test that Run reports an error and sets exit code 1 when the results folder cannot be created.
+    /// </summary>
+    [Fact]
+    public void Validation_Run_WithResultsFolderBlockedByFile_ReportsError()
+    {
+        // Arrange — a file that stands where the folder of the results file must be, and a log to capture errors
+        using var tempDir = new TestDirectory();
+        var blockingFile = Path.Combine(tempDir.DirectoryPath, "blocking.txt");
+        var logFile = Path.Combine(tempDir.DirectoryPath, "validation.log");
+        File.WriteAllText(blockingFile, "not a folder");
+        var trxFile = Path.Combine(blockingFile, "validation.trx");
+        using (var context = Context.Create(["--silent", "--log", logFile, "--results", trxFile]))
+        {
+            // Act — run validation with the results file below the blocking file
+            Validation.Run(context);
+
+            // Assert — the error sets exit code 1
+            Assert.Equal(1, context.ExitCode);
+        }
+
+        // Assert — the error is reported in the usual form
+        Assert.Contains("Error: Failed to write results file:", File.ReadAllText(logFile));
+    }
+
+    /// <summary>
     ///     Test that Run calls WriteError and does not create a file when the results
     ///     file has an unsupported extension.
     /// </summary>

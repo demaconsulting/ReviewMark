@@ -314,10 +314,35 @@ Requirement coverage: `ReviewMark-Context-Parsing`. This scenario is tested by
 `Context_Create_DepthFlag_ReportDepthOverride`.
 
 **Context_Create_LogFlag_InvalidPath_ThrowsInvalidOperationException**: `Context.Create` is called with
-`["--log", "<path-with-nonexistent-parent-dir>"]`. Expected outcome: `InvalidOperationException` is thrown. Boundary or
-error path: Log file path whose parent directory does not exist. Requirement coverage:
-`ReviewMark-Context-LogFileError`. This scenario is tested by
+`["--log", "<existing-file>/reviewmark.log"]`. Expected outcome: `InvalidOperationException` ("Failed to open log
+file") is thrown. Boundary or error path: The folder of the log file cannot be created because an existing file has its
+name. Requirement coverage: `ReviewMark-Context-LogFileError`. This scenario is tested by
 `Context_Create_LogFlag_InvalidPath_ThrowsInvalidOperationException`.
+
+**Context_Create_LogFlag_MissingFolder_CreatesLogFile**: `Context.Create` is called with a log path below a folder that
+does not exist, and a line is written. Expected outcome: The folder and the log file are created and the file holds the
+line. Requirement coverage: `ReviewMark-Context-LogFolder`. This scenario is tested by
+`Context_Create_LogFlag_MissingFolder_CreatesLogFile`.
+
+**Context_Create_DepthFlag_AboveMaximum_MessageHasNoParameterName**: `Context.Create` is called with
+`["--depth", "6"]`. Expected outcome: `ArgumentException` whose message is exactly "--depth cannot be greater than
+5", with no parameter-name suffix. Requirement coverage: `ReviewMark-Context-Parsing`. This scenario is tested by
+`Context_Create_DepthFlag_AboveMaximum_MessageHasNoParameterName`.
+
+**Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException**: `Context.Create` is called with
+`["--log", "--silent"]`. Expected outcome: `ArgumentException` "--log requires a filename argument" instead of a log
+file named `--silent`. Requirement coverage: `ReviewMark-Context-OptionAsValue`. This scenario is tested by
+`Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException`.
+
+**Context_Create_PlanFlag_FollowedByOption_ThrowsArgumentException**: `Context.Create` is called with
+`["--plan", "--report", "report.md"]`. Expected outcome: `ArgumentException` "--plan requires a filename argument".
+Requirement coverage: `ReviewMark-Context-OptionAsValue`. This scenario is tested by
+`Context_Create_PlanFlag_FollowedByOption_ThrowsArgumentException`.
+
+**Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile**: `Context.Create` is called with
+`["--results", "-results.trx"]`. Expected outcome: `ResultsFile` is `-results.trx`; a dash-prefixed value that is not an
+option name is accepted. Requirement coverage: `ReviewMark-Context-OptionAsValue`. This scenario is tested by
+`Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile`.
 
 **Context_WriteError_Silent_DoesNotWriteToConsole**: A silent `Context` calls `WriteError`. Expected outcome: Standard
 error receives nothing. Requirement coverage: `ReviewMark-Context-Output`. This scenario is tested by
@@ -341,6 +366,7 @@ The error message appears in the log file. Requirement coverage: `ReviewMark-Con
   Context_Create_ResultsFlag_SetsResultsFile,
   Context_Create_LogFlag_OpensLogFile,
   Context_Create_UnknownArgument_ThrowsArgumentException,
+  Context_Create_DepthFlag_AboveMaximum_MessageHasNoParameterName,
   Context_Create_LogFlag_WithoutValue_ThrowsArgumentException,
   Context_Create_ResultsFlag_WithoutValue_ThrowsArgumentException,
   Context_Create_ResultAlias_SetsResultsFile,
@@ -398,6 +424,11 @@ The error message appears in the log file. Requirement coverage: `ReviewMark-Con
   Context_Create_AffectedWithDefinitionDirSilent_Succeeds
 - **`ReviewMark-Context-ErrorOutput-Forced`**:
   Context_WriteError_AlwaysWriteToConsole_Silent_WritesStderrAndSetsExitCode
+- **`ReviewMark-Context-OptionAsValue`**:
+  Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException,
+  Context_Create_PlanFlag_FollowedByOption_ThrowsArgumentException,
+  Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile
+- **`ReviewMark-Context-LogFolder`**: Context_Create_LogFlag_MissingFolder_CreatesLogFile
 - **`ReviewMark-Context-LogFileError`**: Context_Create_LogFlag_InvalidPath_ThrowsInvalidOperationException
 - **`ReviewMark-Context-Output`**:
   Context_WriteLine_NotSilent_WritesToConsole,

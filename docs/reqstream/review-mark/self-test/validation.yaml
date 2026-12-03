@@ -17,6 +17,7 @@ sections:
                 tests:
                   - Validation_Run_NullContext_ThrowsArgumentNullException
                   - Validation_Run_WritesValidationHeader
+                  - Validation_Run_InformationTable_AllRowsHaveSameWidth
                   - Validation_Run_WritesSummaryWithTotalTests
                   - Validation_Run_AllTestsPass_ExitCodeIsZero
 
@@ -33,6 +34,7 @@ sections:
                   - Validation_Run_WithTrxResultsFile_WritesFile
                   - Validation_Run_WithXmlResultsFile_WritesFile
                   - Validation_Run_WithResultsFileInNewDirectory_CreatesDirectory
+                  - Validation_Run_WithResultsFolderBlockedByFile_ReportsError
                   - Validation_Run_WithUnsupportedResultsFileExtension_WritesError
                 children:
                   - ReviewMark-OTS-TestResults-TrxSerialize

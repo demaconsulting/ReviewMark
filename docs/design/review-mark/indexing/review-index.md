@@ -76,7 +76,8 @@ Returns an index with no records. Used when evidence source type is `none`.
 **`ReviewIndex.Save(string filePath)`** / **`ReviewIndex.Save(Stream stream)`**
 
 Serializes all `ReviewEvidence` records to JSON format and writes to the specified file
-or stream. Used by `Program.RunIndexLogic()` to write `index.json` after scanning.
+or stream. Used by `Program.RunIndexLogic()` to write `index.json` after scanning. `Save(string)`
+creates the folder of the file with `PathHelpers.CreateParentDirectory()` when it does not exist.
 
 **`ReviewIndex.GetEvidence(string id, string fingerprint)`** → `ReviewEvidence?`
 

@@ -76,6 +76,19 @@ replacing `\\`, `\t`, `\n` and `\r` with the original characters. The sentinel l
 `No affected review-sets` never starts with `affected<TAB>` or `unreviewed<TAB>`, so it cannot
 collide with a record. Null is rejected with `ArgumentNullException`.
 
+**`PathHelpers.CreateParentDirectory(string filePath)`**
+
+- *Parameters*: `string filePath` — path of an output file, absolute or relative to the current
+  directory; must not be null, empty, or blank
+- *Returns*: void
+- *Preconditions*: None
+- *Postconditions*: The folder of `filePath` exists; the file itself is not created
+
+Resolves the full path, takes its folder, and calls `Directory.CreateDirectory()`, which creates
+every missing folder and leaves an existing one as it is. A root path has no folder and is left
+alone. Every output file ReviewMark writes (log, results, plan, report, and `index.json`) goes
+through this method first.
+
 #### Error Handling
 
 | Exception | Condition |
@@ -84,14 +97,20 @@ collide with a record. Null is rejected with `ArgumentNullException`.
 | `ArgumentException` | Resolved path escapes `basePath` |
 | `NotSupportedException` | Unsupported path format (e.g. a non-root colon on Windows); propagated without wrapping |
 | `PathTooLongException` | Combined path exceeds the platform path-length limit; propagated without wrapping |
+| `ArgumentNullException` | `CreateParentDirectory`: `filePath` is null |
+| `ArgumentException` | `CreateParentDirectory`: `filePath` is empty, blank, or invalid |
+| `IOException` | `CreateParentDirectory`: the folder cannot be created (a file has its name) |
+| `UnauthorizedAccessException` | `CreateParentDirectory`: the caller may not create the folder |
 
 #### Dependencies
 
 - No dependencies on other ReviewMark units, subsystems, or OTS libraries — uses only
-  `System.IO.Path` from the .NET runtime.
+  `System.IO.Path` and `System.IO.Directory` from the .NET runtime.
 
 #### Callers
 
 - **`ReviewIndex.Scan()`** (Indexing subsystem) — calls `SafePathCombine()` to validate
   each PDF file path constructed from index `file` fields before opening the file,
   preventing directory-traversal attacks from maliciously crafted evidence index records
+- **`Context`** (Cli), **`Validation`** (SelfTest), **`Program`**, and **`ReviewIndex.Save()`** — call
+  `CreateParentDirectory()` before writing the log, results, plan, report, and index files

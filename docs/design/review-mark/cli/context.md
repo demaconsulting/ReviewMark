@@ -34,7 +34,9 @@ as both a configuration carrier and an output mechanism.
 | `ExitCode` | `int` | Computed; 0 = success, 1 = one or more calls to `WriteError()` occurred |
 
 The `--log <file>` argument is consumed during `Context.Create()` to open the log file
-handle; the path is not retained as a public property.
+handle; the path is not retained as a public property. The folder of the log file is created
+with `PathHelpers.CreateParentDirectory()` when it does not exist; a folder that cannot be created
+is reported like a file that cannot be opened (`InvalidOperationException`).
 
 The only post-construction mutable state is the internal error flag (set by `WriteError()`)
 and the log file handle (released by `Dispose()`).
@@ -52,6 +54,12 @@ Delegates to the private `ArgumentParser` inner class, which processes the argum
 sequentially via `ParseArguments()` → `ParseArgument()`. The `--result` alias is accepted
 for `--results`. `PlanDepth` defaults to `Depth`; `ReportDepth` defaults to `Depth`.
 Integer depth flags require positive integers in the range 1–5.
+
+An option that takes a value does not accept another option of the tool as that value: when the
+next argument is one of the option names the parser knows (`KnownOptions`, kept in step with
+`ParseArgument()`), the usual missing-value `ArgumentException` is thrown (for example "--log
+requires a filename argument"). Other values that start with `-` are accepted. Argument errors are
+thrown without a parameter name, so the message printed by `Program.Main` is the intended text only.
 
 `--affected <file|->` requires a value (a file path, or `-` for standard input). A missing,
 empty, whitespace-only or `--`-prefixed value throws `ArgumentException` ("--affected requires a

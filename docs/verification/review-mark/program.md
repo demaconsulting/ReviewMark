@@ -42,6 +42,26 @@ Expected outcome: Output contains the help topic index and no banner; exit code 
 answered before the options are parsed. Requirement coverage: `ReviewMark-Program-HelpCommand`. This scenario is tested
 by `Program_Main_WithHelpVerb_PrintsHelpIndex`.
 
+**Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName**: `Program.Main` is called with `["--depth", "6"]`.
+Expected outcome: Standard error is exactly "Error: --depth cannot be greater than 5" (no parameter-name suffix); exit
+code is 1. Requirement coverage: `ReviewMark-Program-ExpectedErrors`. This scenario is tested by
+`Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName`.
+
+**Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne**: `Program.Main` is called with a log path whose folder
+is an existing file. Expected outcome: One "Error: Failed to open log file" line on standard error; exit code is 1.
+Requirement coverage: `ReviewMark-Program-ExpectedErrors`. This scenario is tested by
+`Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne`.
+
+**Program_IsExpectedError_ExpectedFailure_ReturnsTrue**: `Program.IsExpectedError` is called with an argument,
+operation, file-system (including `FileNotFoundException` and `DirectoryNotFoundException`), access, format,
+invalid-data, YAML, JSON, and HTTP exception. Expected outcome: Each returns true. Requirement coverage:
+`ReviewMark-Program-ExpectedErrors`. This scenario is tested by `Program_IsExpectedError_ExpectedFailure_ReturnsTrue`.
+
+**Program_IsExpectedError_UnexpectedFailure_ReturnsFalse**: `Program.IsExpectedError` is called with a
+`NullReferenceException`. Expected outcome: Returns false, so the failure stays on the unexpected-error path.
+Requirement coverage: `ReviewMark-Program-ExpectedErrors`. This scenario is tested by
+`Program_IsExpectedError_UnexpectedFailure_ReturnsFalse`.
+
 **Program_Run_WithValidateFlag_RunsValidation**: `Program.Run` is called with `["--validate"]`. Expected outcome: Output
 contains "Total Tests:"; exit code is 0. Requirement coverage: `ReviewMark-Program-Dispatch`. This scenario is tested by
 `Program_Run_WithValidateFlag_RunsValidation`.
@@ -295,3 +315,8 @@ outcome: An `index.json` file is written to the current directory; exit code is 
 - **ReviewMark-Program-Affected-Errors-MissingDefinition**: Program_Run_WithAffectedFlag_MissingDefinition_ReportsError
 - **ReviewMark-Program-HelpCommand**: Program_Main_WithHelpVerb_PrintsHelpIndex
 - **ReviewMark-Program-HelpFooter**: Program_Run_WithHelpFlag_DisplaysUsageInformation
+- **ReviewMark-Program-ExpectedErrors**:
+  Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName,
+  Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne,
+  Program_IsExpectedError_ExpectedFailure_ReturnsTrue,
+  Program_IsExpectedError_UnexpectedFailure_ReturnsFalse

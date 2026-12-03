@@ -175,9 +175,21 @@ scenario is tested by `ReviewMark_VersionFlag_Invoked_OutputsVersion` and
 `ReviewMark_ValidateFlag_Invoked_RunsValidation` in the CI matrix defined in
 `.github/workflows/build.yaml`.
 
-**InvalidLogPathHandling**: ReviewMark returns a non-zero exit code and surfaces an error when
-`--log` points to a path that cannot be written, proving output-channel setup failures are handled
-deterministically. This scenario is tested by `ReviewMark_LogFlag_WithInvalidPath_ReturnsNonZero`.
+**InvalidLogPathHandling**: ReviewMark returns exit code 1 and a single `Error: Failed to open log file` line
+when the folder of the `--log` file cannot be created (an existing file has its name), proving output-channel
+setup failures are handled deterministically. This scenario is tested by
+`ReviewMark_LogFlag_WithInvalidPath_ReturnsNonZero`.
+
+**OutputFolderCreation**: ReviewMark writes the log, results, plan, and report files into folders that do not
+exist yet, creating them. This scenario is tested by `ReviewMark_OutputFiles_MissingFolder_CreatesFolders`.
+
+**OutputFolderFailure**: When the folder of the results or plan file cannot be created, ReviewMark reports
+`Error: Failed to write ...` and exits with code 1 instead of crashing. This scenario is tested by
+`ReviewMark_ResultsFlag_FolderCannotBeCreated_ReportsError` and
+`ReviewMark_PlanFlag_FolderCannotBeCreated_ReportsError`.
+
+**OptionAsValue**: `--log --silent` reports `Error: --log requires a filename argument` with exit code 1 and
+creates no file. This scenario is tested by `ReviewMark_LogFlag_FollowedByOption_ReportsMissingValue`.
 
 ## Requirements Coverage
 
@@ -256,6 +268,15 @@ deterministically. This scenario is tested by `ReviewMark_LogFlag_WithInvalidPat
 - **ReviewMark-System-Log**: *SilentAndLoggedOutput* - verified by
   `ReviewMark_LogFlag_Invoked_WritesOutputToFile`; *InvalidLogPathHandling* - verified by
   `ReviewMark_LogFlag_WithInvalidPath_ReturnsNonZero`.
+- **ReviewMark-System-ErrorReporting**: *OptionAsValue* - verified by
+  `ReviewMark_LogFlag_FollowedByOption_ReportsMissingValue`; *InvalidLogPathHandling* - verified by
+  `ReviewMark_LogFlag_WithInvalidPath_ReturnsNonZero`; *OutputFolderFailure* - verified by
+  `ReviewMark_PlanFlag_FolderCannotBeCreated_ReportsError`.
+- **ReviewMark-System-OutputFolder**: *OutputFolderCreation* - verified by
+  `ReviewMark_OutputFiles_MissingFolder_CreatesFolders`; *InvalidLogPathHandling* - verified by
+  `ReviewMark_LogFlag_WithInvalidPath_ReturnsNonZero`; *OutputFolderFailure* - verified by
+  `ReviewMark_ResultsFlag_FolderCannotBeCreated_ReportsError` and
+  `ReviewMark_PlanFlag_FolderCannotBeCreated_ReportsError`.
 - **ReviewMark-System-Depth**: *HeadingDepthControl* - verified by
   `ReviewMark_DepthFlag_Invoked_SetsDefaultHeadingDepth` and
   `ReviewMark_DepthFlag_WithValidate_SetsValidationHeadingDepth`.

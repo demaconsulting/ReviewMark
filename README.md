@@ -175,7 +175,7 @@ reviewmark --dir \\reviews.example.com\evidence\ --index "2025/**/*.pdf" --index
 | `--validate` | Run self-validation |
 | `--lint` | Validate the definition file and report issues |
 | `--results <file>` | Write validation results to file (TRX or JUnit format) |
-| `--log <file>` | Write output to log file |
+| `--log <file>` | Write output to log file (a missing folder is created) |
 | `--definition <file>` | Specify the definition YAML file (default: .reviewmark.yaml) |
 | `--depth <#>` | Default heading depth for all generated documents (default: 1) |
 | `--plan <file>` | Write review plan to the specified Markdown file |

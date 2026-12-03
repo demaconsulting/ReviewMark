@@ -74,6 +74,30 @@ Expected outcome: `ArgumentNullException` is thrown. Boundary or error path: Nul
 coverage: `ReviewMark-PathHelpers-NullRejection`. This scenario is tested by
 `PathHelpers_SafePathCombine_NullRelativePath_ThrowsArgumentNullException`.
 
+**PathHelpers_CreateParentDirectory_MissingFolder_CreatesFolder**: `CreateParentDirectory` is called with a file path
+two folder levels below a folder that does not exist. Expected outcome: The folders exist and the file itself is not
+created. Requirement coverage: `ReviewMark-PathHelpers-OutputFolder`. This scenario is tested by
+`PathHelpers_CreateParentDirectory_MissingFolder_CreatesFolder`.
+
+**PathHelpers_CreateParentDirectory_ExistingFolder_KeepsContents**: `CreateParentDirectory` is called for a new file in
+a folder that already holds a file. Expected outcome: The existing file is unchanged. Requirement coverage:
+`ReviewMark-PathHelpers-OutputFolder`. This scenario is tested by
+`PathHelpers_CreateParentDirectory_ExistingFolder_KeepsContents`.
+
+**PathHelpers_CreateParentDirectory_FolderIsFile_ThrowsIOException**: `CreateParentDirectory` is called for a path whose
+folder is an existing file. Expected outcome: An `IOException` is thrown. Boundary or error path: Folder that cannot be
+created. Requirement coverage: `ReviewMark-PathHelpers-OutputFolder`. This scenario is tested by
+`PathHelpers_CreateParentDirectory_FolderIsFile_ThrowsIOException`.
+
+**PathHelpers_CreateParentDirectory_NullPath_ThrowsArgumentNullException**: `CreateParentDirectory(null)` is called.
+Expected outcome: `ArgumentNullException` is thrown. Requirement coverage: `ReviewMark-PathHelpers-OutputFolder`. This
+scenario is tested by `PathHelpers_CreateParentDirectory_NullPath_ThrowsArgumentNullException`.
+
+**PathHelpers_CreateParentDirectory_EmptyPath_ThrowsArgumentException**: `CreateParentDirectory` is called with an
+empty and a blank path. Expected outcome: `ArgumentException` is thrown for both. Requirement coverage:
+`ReviewMark-PathHelpers-OutputFolder`. This scenario is tested by
+`PathHelpers_CreateParentDirectory_EmptyPath_ThrowsArgumentException`.
+
 **PathHelpers_ParseChangedPaths_NewlineSeparated_PreservesWhitespaceRemovesCrAndSorts**: `ParseChangedPaths` is called
 with LF and CRLF line endings, blank lines, a padded entry, and a duplicate. Expected outcome: One trailing CR per entry
 is removed, padding is preserved, and the paths are de-duplicated and sorted ordinally. Requirement coverage:
@@ -178,6 +202,12 @@ outcome: `ArgumentNullException` is thrown. Boundary or error path: Null input r
   PathHelpers_SafePathCombine_AbsoluteWindowsPath_ThrowsArgumentException (Windows only)
 - **ReviewMark-PathHelpers-NullRejection**: PathHelpers_SafePathCombine_NullBasePath_ThrowsArgumentNullException,
   PathHelpers_SafePathCombine_NullRelativePath_ThrowsArgumentNullException
+- **ReviewMark-PathHelpers-OutputFolder**:
+  PathHelpers_CreateParentDirectory_MissingFolder_CreatesFolder,
+  PathHelpers_CreateParentDirectory_ExistingFolder_KeepsContents,
+  PathHelpers_CreateParentDirectory_FolderIsFile_ThrowsIOException,
+  PathHelpers_CreateParentDirectory_NullPath_ThrowsArgumentNullException,
+  PathHelpers_CreateParentDirectory_EmptyPath_ThrowsArgumentException
 - **ReviewMark-PathHelpers-ChangedPaths-Parse-Separator**:
   PathHelpers_ParseChangedPaths_NewlineSeparated_PreservesWhitespaceRemovesCrAndSorts,
   PathHelpers_ParseChangedPaths_NulSeparated_SplitsOnNul, PathHelpers_ParseChangedPaths_EmptyInput_ReturnsEmpty

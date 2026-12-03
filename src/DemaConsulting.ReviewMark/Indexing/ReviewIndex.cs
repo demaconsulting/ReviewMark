@@ -435,6 +435,8 @@ internal sealed class ReviewIndex
         // Open the output file and delegate to the stream overload
         try
         {
+            // Create the folder of the index file when it does not exist
+            PathHelpers.CreateParentDirectory(filePath);
             using var stream = File.Create(filePath);
             Save(stream);
         }

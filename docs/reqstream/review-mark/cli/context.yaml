@@ -32,6 +32,7 @@ sections:
                   - Context_Create_LogFlag_OpensLogFile
                   - Context_Create_LogFlag_WithoutValue_ThrowsArgumentException
                   - Context_Create_UnknownArgument_ThrowsArgumentException
+                  - Context_Create_DepthFlag_AboveMaximum_MessageHasNoParameterName
                   - Context_Create_DefinitionFlag_SetsDefinitionFile
                   - Context_Create_DefinitionFlag_WithoutValue_ThrowsArgumentException
                   - Context_Create_PlanFlag_SetsPlanFile
@@ -131,10 +132,33 @@ sections:
                 tests:
                   - Context_WriteError_AlwaysWriteToConsole_Silent_WritesStderrAndSetsExitCode
 
+              - id: ReviewMark-Context-OptionAsValue
+                title: >-
+                  The Context unit shall reject an option of the tool given in place of an option
+                  value as a missing value, while accepting other values that start with a dash.
+                justification: |
+                  Taking another option as a value silently changes the meaning of the command line,
+                  for example --log --silent would create a file named --silent and drop the silent
+                  flag. Reporting the missing value instead lets the user correct the command, while
+                  file names such as -results.trx remain usable.
+                tests:
+                  - Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException
+                  - Context_Create_PlanFlag_FollowedByOption_ThrowsArgumentException
+                  - Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile
+
+              - id: ReviewMark-Context-LogFolder
+                title: The Context unit shall create the missing folder of the log file before opening it.
+                justification: |
+                  A log path below a folder that does not exist yet, such as artifacts/logs/tool.log,
+                  is a common CI layout; creating the folder lets the run be logged instead of failing.
+                tests:
+                  - Context_Create_LogFlag_MissingFolder_CreatesLogFile
+                children:
+                  - ReviewMark-PathHelpers-OutputFolder
               - id: ReviewMark-Context-LogFileError
                 title: The Context unit shall throw InvalidOperationException when the log file cannot be opened.
                 justification: |
-                  If the log file path is invalid or the parent directory does not exist, the
+                  If the log file path is invalid or its folder cannot be created, the
                   Context cannot fulfill its logging contract. Throwing InvalidOperationException
                   wrapping the underlying file-system exception gives callers a typed signal that
                   the tool cannot start, enabling Program.Main to convert it into a clean error
