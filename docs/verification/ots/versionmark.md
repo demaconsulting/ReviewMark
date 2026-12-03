@@ -2,7 +2,7 @@
 
 ### Verification Approach
 
-ReviewMark uses the `DemaConsulting.VersionMark` local tool at version 1.4.3, declared in
+ReviewMark uses the `DemaConsulting.VersionMark` local tool at version 2.0.0-beta.2, declared in
 `.config/dotnet-tools.json`, to capture tool-version metadata and publish a consolidated versions
 report for the build notes. The integration surface is the `dotnet versionmark --capture`,
 `--validate`, and `--publish` commands used throughout `build.yaml`: the `quality-checks` job,

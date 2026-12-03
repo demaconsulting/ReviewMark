@@ -2,7 +2,7 @@
 
 ### Verification Approach
 
-This repository pins DemaConsulting.SonarMark version 1.5.0 in the local tool
+This repository pins DemaConsulting.SonarMark version 2.0.0-beta.2 in the local tool
 manifest and uses that CLI in the `build-docs` job of `build.yaml` to generate
 the SonarCloud portion of the code quality evidence.
 Fitness for use is verified in two ways. First, the `Run SonarMark

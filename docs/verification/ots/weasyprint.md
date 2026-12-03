@@ -2,7 +2,7 @@
 
 ### Verification Approach
 
-ReviewMark uses the `DemaConsulting.WeasyPrintTool` local tool at version 68.1.0, declared in
+ReviewMark uses the `DemaConsulting.WeasyPrintTool` local tool at version 70.0.0, declared in
 `.config/dotnet-tools.json`, to render generated HTML documents to PDF/A-3u in the `build-docs`
 job of `build.yaml`. The integration surface is the `dotnet weasyprint` command used for the Build
 Notes, Code Quality, Review Plan, Review Report, Design, Verification, and User Guide document
