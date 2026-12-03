@@ -20,8 +20,7 @@ ReviewMark uses three complementary approaches to verify OTS software items.
   SonarMark, SysML2Tools, TextLint, VersionMark, WeasyPrint, and YamlLint are verified through a
   combination of self-validation (`--validate`) and output assertions in the GitHub Actions workflow
   defined in `.github/workflows/build.yaml`. SonarScanner has no self-validation; a FileAssert check
-  confirms that it submitted the analysis of the build. The earlier ReviewMark release that CI uses
-  is verified the same way.
+  confirms that it submitted the analysis of the build.
 
 The detailed evidence source and requirement mapping for each component are recorded in the
 companion files under `docs/verification/ots/` and `docs/verification/ots/tools/`.
