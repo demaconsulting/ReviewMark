@@ -2,7 +2,7 @@
 
 ### Verification Approach
 
-This repository pins DemaConsulting.FileAssert version 0.6.0-beta.2 in the local tool
+This repository pins DemaConsulting.FileAssert in the local tool
 manifest and uses that CLI as the document-output assertion gate in the
 `build-docs` job of `build.yaml`. Fitness for use is verified in two
 complementary ways. First, FileAssert is exercised repeatedly in the live

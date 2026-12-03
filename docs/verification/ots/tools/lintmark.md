@@ -3,9 +3,9 @@
 ### Verification Approach
 
 LintMark is verified by its self-validation. The CI quality-checks job runs
-`dotnet lintmark --validate --results artifacts/lintmark-self-validation.trx`, which exercises the built-in test
-suite and records the results for ReqStream. The same job then runs `lint.ps1 -All`, which lints every Markdown
-file of the repository and fails the build on any finding.
+`dotnet lintmark --validate --results artifacts/lintmark-self-validation.trx`, which exercises the built-in test suite
+and records the results for ReqStream. The same job then runs `lint.ps1 -All -Skip reviewmark`, which lints every
+Markdown file of the repository and fails the build on any finding.
 
 ### Test Environment
 

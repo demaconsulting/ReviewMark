@@ -55,8 +55,8 @@ OTS tools (build, test, documentation, and compliance tooling that never ships):
 - **xUnit**
 - **YamlLint**
 
-ReviewMark also qualifies an earlier release of its own package, which CI uses to plan, report,
-and enforce the reviews of this repository (**ReviewMark**, docs/verification/ots/reviewmark.md).
+CI plans, reports, and lints the reviews of this repository with the ReviewMark package built by the same run,
+after its unit tests and `--validate` self-validation pass, so no earlier release is qualified as OTS.
 
 Shared packages:
 
@@ -113,8 +113,6 @@ OTS Tools (Toolchain; qualification evidence in docs/verification/ots/tools/):
 ├── WeasyPrint
 ├── xUnit
 └── YamlLint
-
-Previous ReviewMark release (qualification evidence in docs/verification/ots/reviewmark.md)
 ```
 
 ## Companion Artifact Structure

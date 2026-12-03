@@ -37,4 +37,4 @@ code 1.
 
 ### Version
 
-YamlDotNet 17.1.0 is the required version.
+ReviewMark uses the YamlDotNet version referenced in `DemaConsulting.ReviewMark.csproj`.

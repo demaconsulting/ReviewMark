@@ -3,9 +3,9 @@
 ### Verification Approach
 
 YamlLint is verified by its self-validation. The CI quality-checks job runs
-`dotnet yamllint --validate --results artifacts/yamllint-self-validation.trx`, which exercises the built-in test
-suite and records the results for ReqStream. The same job then runs `lint.ps1 -All`, which lints every YAML file
-of the repository and fails the build on any reported problem.
+`dotnet yamllint --validate --results artifacts/yamllint-self-validation.trx`, which exercises the built-in test suite
+and records the results for ReqStream. The same job then runs `lint.ps1 -All -Skip reviewmark`, which lints every YAML
+file of the repository and fails the build on any reported problem.
 
 ### Test Environment
 

@@ -35,4 +35,4 @@ set. After all patterns are processed, paths are normalized to forward slashes a
 
 ### Version
 
-Microsoft.Extensions.FileSystemGlobbing 10.0.8 is the required version.
+ReviewMark uses the Microsoft.Extensions.FileSystemGlobbing version referenced in `DemaConsulting.ReviewMark.csproj`.

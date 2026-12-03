@@ -32,7 +32,6 @@ input-files:
   - docs/verification/ots/microsoft-extensions-file-system-globbing.md
   - docs/verification/ots/pdfpig.md
   - docs/verification/ots/yamldotnet.md
-  - docs/verification/ots/reviewmark.md
   - docs/verification/ots/tools/buildmark.md
   - docs/verification/ots/tools/canvasnet.md
   - docs/verification/ots/tools/fileassert.md

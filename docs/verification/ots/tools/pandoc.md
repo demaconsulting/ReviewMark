@@ -2,7 +2,7 @@
 
 ### Verification Approach
 
-This repository pins DemaConsulting.PandocTool version 3.14.0 in the local
+This repository pins DemaConsulting.PandocTool in the local
 tool manifest, which exposes the `pandoc` command used throughout `build.yaml`
 to convert repository markdown collections into HTML before
 WeasyPrint renders the final PDFs. Pandoc is not embedded into the ReviewMark

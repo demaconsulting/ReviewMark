@@ -2,7 +2,7 @@
 
 ### Verification Approach
 
-ReviewMark uses PdfPig 0.1.16, referenced from `DemaConsulting.ReviewMark.csproj`, to read the
+ReviewMark uses PdfPig, at the version referenced from `DemaConsulting.ReviewMark.csproj`, to read the
 Keywords field of evidence PDFs in `ReviewIndex.ProcessPdf()`. No dedicated OTS test is needed:
 fitness for ReviewMark's use is verified by the `ReviewIndex_Scan_*` tests in
 `test/DemaConsulting.ReviewMark.Tests/Indexing/IndexTests.cs`, which build real PDFs and scan them,

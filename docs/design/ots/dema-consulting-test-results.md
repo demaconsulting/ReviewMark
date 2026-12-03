@@ -39,4 +39,4 @@ directory if it does not yet exist, and writes the file. Any file-write failure 
 
 ### Version
 
-DemaConsulting.TestResults 1.7.0 is the required version.
+ReviewMark uses the DemaConsulting.TestResults version referenced in `DemaConsulting.ReviewMark.csproj`.

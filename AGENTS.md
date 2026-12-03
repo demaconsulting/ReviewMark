@@ -65,7 +65,9 @@ yet cover something.
 - **`.textlint.yaml`** - Spell-check configuration and technical term dictionary (TextLint)
 - **`.lintmark.yaml`** - Markdown formatting rules (LintMark)
 - **`.yamllint.yaml`** - YAML lint rules (`dotnet yamllint`; see `dotnet yamllint help`)
-- **`.reviewmark.yaml`** - File review definitions and tracking
+- **`.reviewmark.yaml`** - File review definitions and tracking (linted, planned, and reported by the ReviewMark
+  built from this repository; run it with
+  `dotnet run --project src/DemaConsulting.ReviewMark --framework net10.0 -- <args>`)
 - **`nuget.config`** - NuGet package sources (if .NET)
 - **`requirements.yaml`** - Root requirements file with includes
 - **`docs/sysml2/`** - SysML2 architecture model; authoritative source for software structure
@@ -145,8 +147,9 @@ Full lint compliance is a **pre-PR step**: invoke the lint-fix agent once before
 
 ## CI Quality Tools
 
-CI runs `lint.ps1 -All` which checks: lintmark, textlint, yamllint, dotnet format,
-reqstream, versionmark, reviewmark, and sysml2tools.
+CI runs `lint.ps1 -All -Skip reviewmark` which checks: lintmark, textlint, yamllint, dotnet format,
+reqstream, versionmark, and sysml2tools. The reviewmark check (`lint.ps1 -Check reviewmark` locally) runs the
+ReviewMark built from this repository; CI runs it in the `build-docs` job with the package that passed its tests.
 
 # Efficient Validation (ALL Agents)
 

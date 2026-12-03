@@ -83,9 +83,11 @@ jobs:
       # This section runs the linting and quality checks for the project.
       # Downstream projects: Add any additional quality check steps here.
 
+      # ReviewMark lints its own definition with the tool built by this run, so its check is left out
+      # here (before the tool's tests and self-validation) and runs in the build-docs job instead.
       - name: Run linters
         shell: pwsh
-        run: ./lint.ps1 -All
+        run: ./lint.ps1 -All -Skip reviewmark
 
       # === UPLOAD ARTIFACTS ===
       # This section uploads all generated artifacts for use by downstream jobs.
@@ -459,9 +461,35 @@ jobs:
       - name: Restore Tools
         run: dotnet tool restore
 
+      # ReviewMark plans, reports, and lints its own reviews with the package this run built. This job
+      # needs the build and integration-test jobs, so the package has passed its unit tests and
+      # self-validation before it is used. It is installed into an explicit folder and invoked by full path.
+      - name: Download package
+        uses: actions/download-artifact@v8
+        with:
+          name: packages-windows-latest
+          path: packages
+
+      - name: Install built ReviewMark from package
+        shell: bash
+        run: |
+          echo "Installing package version ${{ inputs.version }} from: packages/"
+          TOOL_DIR="${RUNNER_TEMP}/reviewmark-tool"
+          dotnet tool install \
+            --tool-path "${TOOL_DIR}" \
+            --add-source packages \
+            --version ${{ inputs.version }} \
+            DemaConsulting.ReviewMark
+          if [ "${RUNNER_OS}" = "Windows" ]; then
+            echo "REVIEWMARK_EXE=${TOOL_DIR}/reviewmark.exe" >> "${GITHUB_ENV}"
+          else
+            echo "REVIEWMARK_EXE=${TOOL_DIR}/reviewmark" >> "${GITHUB_ENV}"
+          fi
+
       # === CAPTURE TOOL VERSIONS ===
       # This section captures the versions of all tools used in the build process.
       # Downstream projects: Add any additional tools to capture here.
+      # ReviewMark is not captured: the build notes already record the version being built.
 
       - name: Capture tool versions for build-docs
         shell: bash
@@ -471,7 +499,7 @@ jobs:
           dotnet versionmark --capture --job-id "build-docs" \
             --output "artifacts/versionmark-build-docs.json" -- \
             dotnet git pandoc weasyprint sarifmark sonarmark reqstream \
-            buildmark versionmark reviewmark fileassert textlint sysml2tools canvasnet
+            buildmark versionmark fileassert textlint sysml2tools canvasnet
           echo "✓ Tool versions captured"
 
       # === PREPARE DOCUMENT OUTPUT ===
@@ -652,27 +680,28 @@ jobs:
           code-quality
 
       # === COMPILE CODE REVIEW ===
-      # This section generates the Code Review Plan and Report documents. ReviewMark
-      # self-validation runs here to co-locate its evidence with the documents that depend
-      # on its output. Pandoc converts the markdown to HTML, WeasyPrint renders the HTML to
-      # PDF, and FileAssert validates the outputs contain expected content.
+      # This section generates the Code Review Plan and Report documents with the ReviewMark built by
+      # this run (its self-validation evidence comes from the integration-test jobs). The definition is
+      # linted first, the check that the quality-checks job leaves out. Pandoc converts the markdown to
+      # HTML, WeasyPrint renders the HTML to PDF, and FileAssert validates the outputs contain expected
+      # content.
       # Downstream projects: Add any additional code review steps here.
 
       - name: Create code review output directories
         shell: bash
         run: mkdir -p docs/code_review_plan/generated docs/code_review_report/generated
 
-      - name: Run ReviewMark self-validation
+      - name: Lint review definition with ReviewMark
+        shell: bash
         run: >
-          dotnet reviewmark
-          --validate
-          --results artifacts/reviewmark-self-validation.trx
+          "${REVIEWMARK_EXE}"
+          --lint
 
       - name: Generate Review Plan and Review Report with ReviewMark
         shell: bash
         # TODO: Add --enforce once reviews branch is populated with review evidence PDFs and index.json
         run: >
-          dotnet reviewmark
+          "${REVIEWMARK_EXE}"
           --plan docs/code_review_plan/generated/plan.md
           --plan-depth 1
           --report docs/code_review_report/generated/report.md

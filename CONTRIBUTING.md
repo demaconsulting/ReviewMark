@@ -173,6 +173,22 @@ dotnet run --project src/DemaConsulting.ReviewMark \
   --configuration Release --framework net10.0 --no-build -- --validate
 ```
 
+### Self-Hosted Reviews
+
+ReviewMark lints, plans, and reports the reviews of this repository with the tool it has just built, never with an
+earlier release, so it is not pinned in `.config/dotnet-tools.json`. Locally, `pwsh ./lint.ps1 -Check reviewmark`
+builds `src/DemaConsulting.ReviewMark` and lints `.reviewmark.yaml` with it. In CI, the quality-checks job runs
+`lint.ps1 -All -Skip reviewmark`, and the `build-docs` job installs the package built by the same run from the build
+artifact and runs `--lint`, `--plan`, and `--report` with it. That job runs only after the build job's tests and the
+integration-test jobs' `--validate` self-validation pass. To run the tool on this repository by hand, run it from the
+build output:
+
+```bash
+dotnet run --project src/DemaConsulting.ReviewMark \
+  --configuration Release --framework net10.0 --no-build -- \
+  --plan review-plan.md --report review-report.md
+```
+
 ## Documentation
 
 ### Markdown Guidelines

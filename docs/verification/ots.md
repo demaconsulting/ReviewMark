@@ -20,8 +20,7 @@ ReviewMark uses three complementary approaches to verify OTS software items.
   SonarMark, SysML2Tools, TextLint, VersionMark, WeasyPrint, and YamlLint are verified through a
   combination of self-validation (`--validate`) and output assertions in the GitHub Actions workflow
   defined in `.github/workflows/build.yaml`. SonarScanner has no self-validation; a FileAssert check
-  confirms that it submitted the analysis of the build. The earlier ReviewMark release that CI uses
-  is verified the same way.
+  confirms that it submitted the analysis of the build.
 
 The detailed evidence source and requirement mapping for each component are recorded in the
 companion files under `docs/verification/ots/` and `docs/verification/ots/tools/`.
@@ -34,7 +33,7 @@ as CI artifacts. Primary evidence includes:
 - Self-validation TRX files such as `artifacts/buildmark-self-validation.trx`,
   `artifacts/yamllint-self-validation.trx`, `artifacts/textlint-self-validation.trx`,
   `artifacts/lintmark-self-validation.trx`, `artifacts/canvasnet-self-validation.trx`,
-  `artifacts/versionmark-self-validation.trx`, `artifacts/reviewmark-self-validation.trx`,
+  `artifacts/versionmark-self-validation.trx`,
   `artifacts/sarifmark-self-validation.trx`, `artifacts/sonarmark-self-validation.trx`,
   `artifacts/sysml2tools-self-validation.trx`, and `artifacts/reqstream-self-validation.trx`
 - `dotnet test` TRX output from the repository test projects, which provides evidence for xUnit

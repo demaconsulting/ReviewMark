@@ -2,7 +2,7 @@
 
 ### Verification Approach
 
-ReviewMark uses Microsoft.Extensions.FileSystemGlobbing 10.0.8, referenced from
+ReviewMark uses Microsoft.Extensions.FileSystemGlobbing, at the version referenced from
 `DemaConsulting.ReviewMark.csproj`, to resolve ordered include and exclude patterns from
 `.reviewmark.yaml`. The integration surface is `Matcher.AddInclude`, `Matcher.AddExclude`, and
 `Matcher.GetResultsInFullPath`, exercised through `GlobMatcher.GetMatchingFiles()`, which applies

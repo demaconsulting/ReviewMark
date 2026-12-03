@@ -30,8 +30,8 @@ This guide covers:
 - End-to-end typical workflow for a regulated repository
 - Practical examples for various scenarios
 
-Prerequisites: a .NET 10 or 11 runtime and access to a review evidence store (URL or
-file share), or `type: none` for initial setup.
+Prerequisites: the latest .NET SDK (the .NET host reports an error if the runtime is too old) and access to a review
+evidence store (URL or file share), or `type: none` for initial setup.
 
 ## References
 

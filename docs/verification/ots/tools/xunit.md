@@ -2,16 +2,14 @@
 
 ### Verification Approach
 
-ReviewMark uses `xunit.v3` 3.2.2 and `xunit.runner.visualstudio` 3.1.5 in both test projects,
-`test/DemaConsulting.ReviewMark.Tests` and `test/OtsSoftwareTests`, to discover, execute, and
-report automated tests. Fitness for intended use is verified by the normal project test flow:
-`build.ps1 -All` runs `dotnet test`, and the `build` matrix job of `build.yaml` runs `dotnet test`
-across Windows, Linux, and macOS with TRX logging enabled through
-`--logger "trx;LogFilePrefix=${{ matrix.os }}" --results-directory artifacts`. Because xUnit is
-the framework responsible for finding and running these tests, successful execution of the suite
-constitutes direct self-validation of the integration, and the generated TRX files provide evidence
-for downstream requirements tracing. No project-specific issues have been observed in this
-validated execution and reporting path.
+ReviewMark uses `xunit.v3` and `xunit.runner.visualstudio`, at the versions referenced from the test project files, in
+both test projects, `test/DemaConsulting.ReviewMark.Tests` and `test/OtsSoftwareTests`, to discover, execute, and report
+automated tests. Fitness for intended use is verified by the normal project test flow: `build.ps1 -All` runs
+`dotnet test`, and the `build` matrix job of `build.yaml` runs `dotnet test` across Windows, Linux, and macOS with TRX
+logging enabled through `--logger "trx;LogFilePrefix=${{ matrix.os }}" --results-directory artifacts`. Because xUnit is
+the framework responsible for finding and running these tests, successful execution of the suite constitutes direct
+self-validation of the integration, and the generated TRX files provide evidence for downstream requirements tracing. No
+project-specific issues have been observed in this validated execution and reporting path.
 
 ### Test Scenarios
 
