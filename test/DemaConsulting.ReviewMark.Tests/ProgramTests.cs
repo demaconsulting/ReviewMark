@@ -637,6 +637,47 @@ public class ProgramTests
     }
 
     /// <summary>
+    ///     Test that Main reports a malformed --plan or --report path (embedded NUL) as one 'Error:' line with exit
+    ///     code 1 instead of an unexpected error.
+    /// </summary>
+    /// <param name="option">The output option given the malformed path.</param>
+    /// <param name="document">The document name the error message reports.</param>
+    [Theory]
+    [InlineData("--plan", "review plan")]
+    [InlineData("--report", "review report")]
+    public void Program_Main_WithMalformedOutputPath_ReportsErrorAndReturnsOne(string option, string document)
+    {
+        // Arrange: a valid definition, and capture stdout and stderr (a NUL cannot be passed through argv)
+        using var tempDir = new TestDirectory();
+        var definitionFile = PathHelpers.SafePathCombine(tempDir.DirectoryPath, "definition.yaml");
+        File.WriteAllText(definitionFile, AffectedDefinition);
+        var originalOut = Console.Out;
+        var originalError = Console.Error;
+        try
+        {
+            using var outWriter = new StringWriter();
+            using var errWriter = new StringWriter();
+            Console.SetOut(outWriter);
+            Console.SetError(errWriter);
+
+            // Act: write the document to a path the file system rejects
+            var result = Program.Main(
+                ["--definition", definitionFile, "--dir", tempDir.DirectoryPath, option, "bad\0name.md"]);
+
+            // Assert: Main reported one 'Error:' line for the document and returned 1
+            var error = errWriter.ToString().Trim();
+            Assert.Equal(1, result);
+            Assert.StartsWith($"Error: Failed to write {document}", error);
+            Assert.DoesNotContain("Unexpected error", error);
+        }
+        finally
+        {
+            Console.SetOut(originalOut);
+            Console.SetError(originalError);
+        }
+    }
+
+    /// <summary>
     ///     Test that the classification used by Main's expected-error catch includes every argument, file, data,
     ///     parser, and network failure type.
     /// </summary>

@@ -61,6 +61,17 @@
       }
     },
     {
+      "label": "restore tools",
+      "detail": "Restores the local dotnet tools from .config/dotnet-tools.json",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "tool",
+        "restore"
+      ],
+      "problemMatcher": []
+    },
+    {
       "label": "format",
       "command": "dotnet",
       "type": "process",
@@ -75,6 +86,7 @@
     },
     {
       "label": "lint markdown",
+      "dependsOn": "restore tools",
       "command": "dotnet",
       "type": "shell",
       "args": [
@@ -88,6 +100,7 @@
     },
     {
       "label": "spell check",
+      "dependsOn": "restore tools",
       "command": "dotnet",
       "type": "shell",
       "args": [
@@ -101,6 +114,7 @@
     },
     {
       "label": "lint yaml",
+      "dependsOn": "restore tools",
       "command": "dotnet",
       "type": "shell",
       "args": [
@@ -130,6 +144,7 @@
     },
     {
       "label": "verify requirements",
+      "dependsOn": "restore tools",
       "command": "dotnet",
       "type": "shell",
       "args": [

@@ -52,6 +52,12 @@ is an existing file. Expected outcome: One "Error: Failed to open log file" line
 Requirement coverage: `ReviewMark-Program-ExpectedErrors`. This scenario is tested by
 `Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne`.
 
+**Program_Main_WithMalformedOutputPath_ReportsErrorAndReturnsOne**: `Program.Main` is called with a valid definition and
+a `--plan` or `--report` path that contains a NUL character, which the file system rejects. Expected outcome: One
+"Error: Failed to write review plan" (or "review report") line on standard error and no "Unexpected error"; exit code
+is 1. Boundary or error path: Malformed output path. Requirement coverage: `ReviewMark-Program-ExpectedErrors`. This
+scenario is tested by `Program_Main_WithMalformedOutputPath_ReportsErrorAndReturnsOne`.
+
 **Program_IsExpectedError_ExpectedFailure_ReturnsTrue**: `Program.IsExpectedError` is called with an argument,
 operation, file-system (including `FileNotFoundException` and `DirectoryNotFoundException`), access, format,
 invalid-data, YAML, JSON, and HTTP exception. Expected outcome: Each returns true. Requirement coverage:
@@ -318,5 +324,6 @@ outcome: An `index.json` file is written to the current directory; exit code is 
 - **ReviewMark-Program-ExpectedErrors**:
   Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName,
   Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne,
+  Program_Main_WithMalformedOutputPath_ReportsErrorAndReturnsOne,
   Program_IsExpectedError_ExpectedFailure_ReturnsTrue,
   Program_IsExpectedError_UnexpectedFailure_ReturnsFalse

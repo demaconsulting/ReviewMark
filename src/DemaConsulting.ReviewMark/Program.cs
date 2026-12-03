@@ -146,6 +146,26 @@ internal static class Program
             or HttpRequestException;
 
     /// <summary>
+    ///     Determines whether an exception from writing an output document is an expected failure.
+    /// </summary>
+    /// <param name="ex">The exception thrown while creating the folder of the file or writing it. Must not be null.</param>
+    /// <returns>
+    ///     <see langword="true"/> for file-system errors (<see cref="IOException"/> and its subclasses, such as
+    ///     <see cref="PathTooLongException"/>), <see cref="UnauthorizedAccessException"/>, and a malformed path
+    ///     (<see cref="ArgumentException"/>, <see cref="NotSupportedException"/>); otherwise <see langword="false"/>.
+    /// </returns>
+    /// <remarks>
+    ///     The callers wrap these in <see cref="InvalidOperationException"/> naming the file, so a bad
+    ///     <c>--plan</c> or <c>--report</c> path is reported as <c>Error:</c> with exit code 1. Stateless and
+    ///     thread-safe.
+    /// </remarks>
+    private static bool IsOutputWriteError(Exception ex) =>
+        ex is IOException
+            or UnauthorizedAccessException
+            or ArgumentException
+            or NotSupportedException;
+
+    /// <summary>
     ///     Runs the program logic based on the provided context.
     /// </summary>
     /// <remarks>
@@ -409,7 +429,7 @@ internal static class Program
                 PathHelpers.CreateParentDirectory(context.PlanFile);
                 File.WriteAllText(context.PlanFile, planResult.Markdown);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DirectoryNotFoundException)
+            catch (Exception ex) when (IsOutputWriteError(ex))
             {
                 throw new InvalidOperationException($"Failed to write review plan to '{context.PlanFile}': {ex.Message}", ex);
             }
@@ -429,7 +449,7 @@ internal static class Program
                 PathHelpers.CreateParentDirectory(context.ReportFile);
                 File.WriteAllText(context.ReportFile, reportResult.Markdown);
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DirectoryNotFoundException)
+            catch (Exception ex) when (IsOutputWriteError(ex))
             {
                 throw new InvalidOperationException($"Failed to write review report to '{context.ReportFile}': {ex.Message}", ex);
             }

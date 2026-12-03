@@ -111,9 +111,10 @@ always written to stderr, even with `--silent`), and stops if `Configuration` is
 
 - If `--plan`: generates the Review Plan via `PublishReviewPlan(directory, context.PlanDepth)`,
   creates the folder of `context.PlanFile` with `PathHelpers.CreateParentDirectory()` when it is
-  missing, writes the plan to it, and calls `HandleIssues()`. An `IOException` or
-  `UnauthorizedAccessException` from either step is wrapped in `InvalidOperationException`
-  ("Failed to write review plan ...").
+  missing, writes the plan to it, and calls `HandleIssues()`. A failure from either step for which
+  `IsOutputWriteError` returns true (`IOException` and its subclasses such as `PathTooLongException`,
+  `UnauthorizedAccessException`, or a malformed path: `ArgumentException`, `NotSupportedException`) is
+  wrapped in `InvalidOperationException` ("Failed to write review plan ...").
 - If `--report`: loads the evidence index via `ReviewIndex.Load(config.EvidenceSource)`,
   generates the Review Report via `PublishReviewReport(index, directory, context.ReportDepth)`,
   creates the folder of `context.ReportFile` the same way, writes the report to it, and calls
