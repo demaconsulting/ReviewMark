@@ -70,38 +70,64 @@ examples:
     content: '{{tool}} help configuration'
     expect: 'needs-review'
 ---
-{{tool}} {{version}} is a .NET tool.
-It writes only the files that options name (creating their folders),
-`index.json` for `--index`, and a temporary folder that `--validate` uses.
+{{tool}} groups the files of a project into review sets, fingerprints their
+content, and checks that a current review record exists for every set. It
+writes a review plan and a review report for compliance documents, and can
+fail a CI build when a review is missing or out of date. It writes only the
+files that options name (creating their folders), index.json for --index, and
+a temporary folder that --validate uses.
 
-1. **Install it.** The tool needs the .NET 10 SDK or later. For a
-   repository or CI, install it as a local tool. Run the commands
-   that [[#install-local]] prints once, without
-   `dotnet new tool-manifest` when `.config/dotnet-tools.json` exists, and
-   commit that file. In GitHub Actions, copy the steps that
-   [[#ci-steps]] prints. They set up .NET 10 with
-   `actions/setup-dotnet`, run `dotnet tool restore`, and then run
-   `dotnet {{tool}}`. For one machine, install it globally and run it
-   as `{{tool}}`:
+1. Install it in your repository as a local tool (needs the .NET 10 SDK or
+   later). A local tool runs as `dotnet {{tool}}`, as in every command below:
 
-   ```bash
-   dotnet tool install -g DemaConsulting.ReviewMark
+   ```shell
+   dotnet new tool-manifest
+   dotnet tool install --local DemaConsulting.ReviewMark
+   dotnet {{tool}} --version
    ```
 
-2. **Check it.** The command that [[#version]] prints shows the version.
-3. **Describe the review sets.** Write `.reviewmark.yaml` in the root of
-   the repository: which files need review, how they are grouped, and
-   where the review records are; see [[configuration]]. The command
-   from [[#lint]] checks it.
-4. **Plan and report.** The command that [[#plan]] prints writes the
-   review plan, which shows every review set and any file that needs
-   review but is in no set. The command from [[#report]] writes the
-   review report, the status of every set; see [[plan-and-report]].
-5. **Record reviews.** Review a set, save the record as a PDF with its
-   fingerprint in the Keywords, and index the records; see [[evidence]].
-6. **Enforce in CI.** Add `--enforce` so that a missing or out-of-date
-   review fails the build; see [[enforcement]].
+2. Describe the review sets in .reviewmark.yaml in the root of the
+   repository: which files need review, how they are grouped, and where the
+   review records are (more in [[configuration]]). Check it; a valid file
+   prints nothing:
 
-Print any help topic with `{{tool}} help <topic>`, as in the command that
-[[#topic]] prints. Add `--search <words>` to find a topic, and `--json` to
-get any help answer as JSON.
+   ```shell
+   dotnet {{tool}} --lint
+   ```
+
+3. Write the review plan, which shows every review set and any file that
+   needs review but is in no set, and the review report, the status of every
+   set (more in [[plan-and-report]]):
+
+   ```shell
+   dotnet {{tool}} --plan plan.md
+   dotnet {{tool}} --report report.md
+   ```
+
+4. Record reviews. Review a set, save the record as a PDF with its
+   fingerprint in the Keywords, and index the records (more in
+   [[evidence]]).
+
+5. Enforce in CI. Add --enforce so that a missing or out-of-date review fails
+   the build (more in [[enforcement]]).
+
+The other topics write commands as `{{tool}} ...`, the global form; with a
+local tool, start them with `dotnet {{tool}}`. Print a topic with
+`{{tool}} help TOPIC`, find one with `{{tool}} help --search WORDS`, and add
+--json to get any help answer as JSON.
+
+## Install details
+
+Skip `dotnet new tool-manifest` when .config/dotnet-tools.json already exists,
+and commit that file. In GitHub Actions, set up .NET 10 with
+actions/setup-dotnet, run `dotnet tool restore`, and then run
+`dotnet {{tool}}` (full steps: [[#ci-steps]]).
+
+For one machine, install it globally and run it as {{tool}}, without the
+`dotnet` prefix:
+
+```shell
+dotnet tool install -g DemaConsulting.ReviewMark
+```
+
+This help describes {{tool}} {{version}}.

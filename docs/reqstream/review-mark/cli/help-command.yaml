@@ -44,3 +44,14 @@ sections:
                   readable.
                 tests:
                   - HelpCommand_TryRun_EveryCard_FitsMaximumLineWidth
+
+              - id: ReviewMark-HelpCommand-TerminalWidth
+                title: >-
+                  The HelpCommand unit shall print the text of every help card outside fenced
+                  blocks in lines of at most 80 characters when the output width is 80.
+                justification: |
+                  A terminal window is often 80 columns wide. Prose that runs past the edge wraps
+                  mid-word and is hard to read, while a command in a fenced block must stay on
+                  one line to be copied, so only the prose must fit.
+                tests:
+                  - HelpCommand_TryRun_EveryCardAtWidth80_ProseFitsWidth

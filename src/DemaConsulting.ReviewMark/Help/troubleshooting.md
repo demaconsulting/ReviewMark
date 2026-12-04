@@ -57,46 +57,43 @@ examples:
     exit: 1
     expect: 'Failed to read review index file'
 ---
-Errors are printed to standard error and set exit code 1. A file that
-cannot be read or written is such an error; the folder of an output file
-is created when it is missing. A line `Unexpected error: ...` ends the
-run abnormally; it is a defect, so please report it.
+Find the message you see, then apply the fix below it. Errors are printed to
+standard error and set exit code 1. A file that cannot be read or written is
+such an error; the folder of an output file is created when it is missing.
 
-**Wrong arguments.**
+## Wrong arguments
 
-- `Unknown argument '<arg>'`: check the spelling in [[command-line]].
-  `help` must be the first argument, as [[#help-not-first]] shows.
-- `requires a ... argument`: the option needs a value after it.
-- `cannot be greater than 5`: depths are 1 to 5 ([[#depth-range]]).
-- `--affected cannot be combined with ...`: run `--affected` on its own.
+- `Unknown argument 'ARG'`: Check the spelling (more in [[command-line]]). `help` must be the first argument
+  (example: [[#help-not-first]]).
+- `requires a ... argument`: The option needs a value after it.
+- `cannot be greater than 5`: Depths are 1 to 5 (example: [[#depth-range]]).
+- `--affected cannot be combined with ...`: Run --affected on its own.
 
-**Definition errors.**
+## Definition errors
 
-- `Could not find file`: there is no `.reviewmark.yaml` in the folder,
-  or the `--definition` path is wrong ([[#missing-definition]]).
-- `<file>:<line>:<column>: error:`: a YAML syntax error at that place.
-- `is missing a required 'id' field` and similar: add the key; see
-  [[configuration]].
-- `environment variable '<name>' is not set`: set the variable that
-  `location` uses, or write `$${` for a literal `${`.
+- `Could not find file`: There is no .reviewmark.yaml in the folder, or the --definition path is wrong (example:
+  [[#missing-definition]]).
+- `FILE:LINE:COLUMN: error:`: A YAML syntax error at that place.
+- `is missing a required 'id' field` and similar: Add the key (more in [[configuration]]).
+- `environment variable 'NAME' is not set`: Set the variable that `location` uses, or write `$${` for a literal `${`.
 
-**Evidence errors.**
+## Evidence errors
 
-- `Failed to read review index file`: the `fileshare` index does not
-  exist. A relative `location` is relative to the definition file. The
-  command from [[#missing-index]] shows the error, even without
-  `--enforce`; run `--index` or fix the path.
-- `Failed to download review index`: the `url` cannot be reached or
-  returned an error. Check the address and the `credentials` variables;
-  without both of them set, no credentials are sent.
-- `Skipping '<file>'`: a PDF lacks one of the four Keywords, or cannot be
-  read; see [[evidence]].
+- `Failed to read review index file`: The `fileshare` index does not exist. A relative `location` is relative to the
+  definition file. Run --index or fix the path. The error stops the report even without --enforce (example:
+  [[#missing-index]]).
+- `Failed to download review index`: The `url` cannot be reached or returned an error. Check the address and the
+  `credentials` variables; without both of them set, no credentials are sent.
+- `Skipping 'FILE'`: A PDF lacks one of the four Keywords, or cannot be read (more in [[evidence]]).
 
-**Review problems.**
+## Review problems
 
-- A set is Stale after any change to the content of one of its files.
-  Review it again and record the new fingerprint.
-- Files are uncovered: add them to a review set, or exclude them from
-  `needs-review` with a `!` pattern.
-- `No review set found with ID`: the `--elaborate` id is not in the
-  definition; ids are compared exactly.
+- A set is Stale: Any change to the content of one of its files makes it Stale. Review it again and record the new
+  fingerprint.
+- Files are uncovered: Add them to a review set, or exclude them from `needs-review` with a `!` pattern.
+- `No review set found with ID`: The --elaborate id is not in the definition; ids are compared exactly.
+
+## Unexpected errors
+
+A line `Unexpected error: ...` ends the run abnormally; it is a defect, so
+please report it.

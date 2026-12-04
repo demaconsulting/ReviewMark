@@ -27,24 +27,35 @@ examples:
     exit: 1
     expect: 'Review report has review issues.'
 ---
-Without `--enforce`, the plan and report are written and their issues
-are warnings, as [[#warn]] shows. With `--enforce`, the documents are
-still written, but an issue is an error and the exit code is 1, as
-[[#enforce]] shows. An issue is a file that needs review but is in no
-review set, or a review set that is not Current; see [[plan-and-report]].
+--enforce turns review issues into a failed build. An issue is a file that
+needs review but is in no review set, or a review set that is not Current
+(more in [[plan-and-report]]). With --enforce, the plan and report are still
+written, but an issue is an error and the exit code is 1:
 
-1. **Install the tool in CI.** Restore the local tool manifest with
-   `dotnet tool restore` and run the tool as `dotnet {{tool}}`; see
-   [[getting-started]].
-2. **Give it the evidence.** For a `url` evidence source, map the CI
-   secrets to the environment variables that `credentials` names, so
-   that the index can be downloaded; see [[evidence]].
-3. **Write the documents and enforce.** Run
-   `{{tool}} --plan plan.md --report report.md --enforce` and publish the
-   two files with the other compliance documents of the build.
-4. **Fix a failure.** Add a review set or a `!` pattern for an uncovered
-   file. For a review set that is not Current, run `--elaborate <id>`,
-   review the set, and add its record to the index.
+```shell
+{{tool}} --plan plan.md --report report.md --enforce
+```
 
-Start with warnings while the first reviews are recorded, and add
-`--enforce` once every set is Current.
+Without --enforce, the documents are written, their issues are warnings such
+as `Warning: Review report has review issues.`, and the exit code is 0. Start
+with warnings while the first reviews are recorded, and add --enforce once
+every set is Current.
+
+## CI recipe
+
+1. Install the tool in CI: restore the local tool manifest and run the tool
+   as `dotnet {{tool}}` (more in [[getting-started]]).
+2. Give it the evidence. For a `url` evidence source, map the CI secrets to
+   the environment variables that `credentials` names, so that the index can
+   be downloaded (more in [[evidence]]).
+3. Write the documents and enforce, then publish the two files with the other
+   compliance documents of the build:
+
+   ```shell
+   dotnet tool restore
+   dotnet {{tool}} --plan plan.md --report report.md --enforce
+   ```
+
+4. Fix a failure. Add a review set or a `!` pattern for an uncovered file. For
+   a review set that is not Current, run --elaborate ID, review the set, and
+   add its record to the index.

@@ -233,7 +233,8 @@ assembly. `Cli/HelpCommand.cs` is the only code that uses the package.
   `&&`. Wrap `content` in single quotes and use double quotes inside the command, which bash, PowerShell, and cmd
   read alike. State the result when it matters with `exit:` (default 0) and `expect:`, a short fragment that must
   appear somewhere in the console output; `expect` cannot check a file that the command writes. Keep each
-  `description` to about 50 characters.
+  `description` to about 50 characters. A CI snippet passes `${{ github.* }}` and `${{ inputs.* }}` values through
+  `env:`, never inline in `run:`.
 - **Getting started.** Say how to install the tool for CI: the .NET version it needs (from `TargetFrameworks`), a
   local tool manifest with `dotnet tool restore` before `dotnet reviewmark`, and the global install as the
   alternative. Mark the install commands as `snippet` examples so that the example runner does not run them.
@@ -246,15 +247,19 @@ assembly. `Cli/HelpCommand.cs` is the only code that uses the package.
   review record PDF are written by the example-runner test, because source files in the test project would be
   compiled and need review. The test copies all of them, with their folders, into `invocation.WorkingDirectory`
   before running the tool.
-- **Width.** A printed card may not be wider than 120 characters. Links print as full commands (`[[#name]]` as
-  about 50 characters) and `{{version}}` of a development build as about 46, so keep body lines near 75 characters
-  with at most one link each.
-- **Text.** Cards are linted and spell-checked like any Markdown file: no body line starting with `#`, no wide
-  tables, and every fenced block names its language.
+- **Body.** Write the body for the terminal as HelpCards' [Write for the Terminal][helpcards-terminal] guidance
+  says: no tables, `- TERM: description` lists, light markup without bold lead-ins, real commands in short `shell`
+  blocks, links only as parenthetical references written without backticks, purpose first, and uppercase
+  placeholders (`FILE`, `N`). Text output re-wraps prose after links expand, so do not wrap by hand around links.
+  At `--width 80`, no printed line outside a fenced block may be wider than 80 characters, and a printed card,
+  fenced blocks included, may not be wider than 120.
+- **Text.** Cards are linted and spell-checked like any Markdown file, and every fenced block names its language.
+
+[helpcards-terminal]: https://github.com/demaconsulting/HelpCards/blob/main/docs/user_guide/writing-cards.md#write-for-the-terminal
 
 Run `pwsh ./build.ps1 -Changed` after changing a card. The `HelpCommand` unit tests validate every card, with
-warnings treated as errors, and check its printed width; an integration test runs every command example against
-the built tool and compares the result with the card.
+warnings treated as errors, and check its printed width at the default width and at 80 columns; an integration test
+runs every command example against the built tool and compares the result with the card.
 
 ## Quality Checks
 
