@@ -328,4 +328,5 @@ sections:
               tool, without requiring external resources.
             tests:
               - Cli_HelpCommand_TopicRequested_PrintsTopic
-            children: [ReviewMark-HelpCommand-HelpVerb, ReviewMark-HelpCommand-ValidCards, ReviewMark-HelpCommand-LineWidth]
+            children: [ReviewMark-HelpCommand-HelpVerb, ReviewMark-HelpCommand-ValidCards, ReviewMark-HelpCommand-LineWidth,
+                       ReviewMark-HelpCommand-TerminalWidth]

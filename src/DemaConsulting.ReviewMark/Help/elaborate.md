@@ -24,20 +24,29 @@ examples:
     exit: 1
     expect: "No review set found with ID 'No-Such-Set'"
 ---
-`--elaborate <id>` prints what a reviewer needs to start the review of
-one set, as [[#elaborate]] shows. Use it to fill in the review record:
-copy the full fingerprint into the Keywords of the PDF; see [[evidence]].
+--elaborate ID prints what a reviewer needs to start the review of one set:
+its files, its context files, and its full fingerprint. Use it to fill in the
+review record, and copy the full fingerprint into the Keywords of the PDF
+(more in [[evidence]]):
 
-**Output.** After the banner and any lint warnings, the tool prints
-Markdown: a heading with the id, a table with the id, the title, and the
-full fingerprint, a `Context` list of the context files (when there are
-any), and a `Files` list of the files to review. Paths are relative to
-the folder and use forward slashes.
+```shell
+{{tool}} --elaborate Core-Logic
+```
 
-**Fingerprint.** The fingerprint is a SHA-256 hash of the sorted
-SHA-256 hashes of the files of the set. It does not depend on file names,
-so a renamed file keeps it, but it changes when a file is edited, added,
-or removed. The plan shows its first 8 characters.
+An id that is not in the definition is an error and exits 1 (example:
+[[#unknown-id]]).
 
-An id that is not in the definition is an error and exits 1, as
-[[#unknown-id]] shows.
+## Output
+
+After the banner and any lint warnings, the tool prints Markdown: a heading
+with the id, a table with the id, the title, and the full fingerprint, a
+`Context` list of the context files (when there are any), and a `Files` list
+of the files to review. Paths are relative to the folder and use forward
+slashes.
+
+## Fingerprint
+
+The fingerprint is a SHA-256 hash of the sorted SHA-256 hashes of the files of
+the set. It does not depend on file names, so a renamed file keeps it, but it
+changes when a file is edited, added, or removed. The plan shows its first 8
+characters.

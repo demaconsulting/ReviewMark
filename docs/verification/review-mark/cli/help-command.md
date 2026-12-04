@@ -17,6 +17,7 @@ N/A - standard test environment.
 - The help verb prints the topic index.
 - The shipped catalog passes validation with warnings treated as errors.
 - Every card prints in lines of at most 120 characters.
+- At an output width of 80, every card prints its text outside fenced blocks in lines of at most 80 characters.
 
 #### Test Scenarios
 
@@ -35,8 +36,14 @@ printed with its links and tokens expanded and a fixed, long prerelease version 
 build's version; each exits with code 0 and has no line longer than 120 characters. This scenario
 is tested by `HelpCommand_TryRun_EveryCard_FitsMaximumLineWidth`.
 
+**HelpCommand_TryRun_EveryCardAtWidth80_ProseFitsWidth**: Every card of the shipped catalog is
+printed as text with `--width 80` and the same fixed, long prerelease version; each exits with
+code 0, and no line outside a fenced block (the fence lines excluded) is longer than 80
+characters. This scenario is tested by `HelpCommand_TryRun_EveryCardAtWidth80_ProseFitsWidth`.
+
 #### Requirements Coverage
 
 - **`ReviewMark-HelpCommand-HelpVerb`**: HelpCommand_TryRun_HelpVerb_PrintsTopicIndexAndReturnsZero
 - **`ReviewMark-HelpCommand-ValidCards`**: HelpCommand_CreateOptions_ShippedCatalog_PassesValidation
 - **`ReviewMark-HelpCommand-LineWidth`**: HelpCommand_TryRun_EveryCard_FitsMaximumLineWidth
+- **`ReviewMark-HelpCommand-TerminalWidth`**: HelpCommand_TryRun_EveryCardAtWidth80_ProseFitsWidth

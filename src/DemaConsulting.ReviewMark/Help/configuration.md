@@ -30,8 +30,14 @@ examples:
     exit: 1
     expect: 'missing.yaml: error:'
 ---
-The tool reads `.reviewmark.yaml` in the folder it runs in (or `--dir`),
-or the file that `--definition <file>` names.
+The definition says which files need review, groups them into review sets, and
+says where the review records are indexed. The tool reads .reviewmark.yaml in
+the folder it runs in (or --dir), or the file that --definition FILE names.
+Check it with:
+
+```shell
+{{tool}} --lint
+```
 
 A definition with two review sets, the C# sources and the user guide:
 
@@ -62,42 +68,39 @@ reviews:
       - "docs/guide/**/*.md"
 ```
 
-**Keys.**
+## Keys
 
-| Key | Meaning |
-| --- | --- |
-| `needs-review` | Patterns of the files that need review. |
-| `evidence-source` | Where the review records are indexed; required. |
-| `context` | Files that every review reads but does not review. |
-| `reviews` | The review sets, each with `id`, `title`, and `paths`. |
+- `needs-review`: Patterns of the files that need review.
+- `evidence-source`: Where the review records are indexed; required (more in [[evidence]]).
+- `context`: Files that every review reads but does not review.
+- `reviews`: The review sets, each with `id`, `title`, and `paths`.
 
 A review set may have its own `context` list as well. Unknown keys are
-ignored and are not reported. `evidence-source` is described in
-[[evidence]].
+ignored and are not reported.
 
-**Patterns.** Patterns are matched against paths relative to the folder,
-with forward slashes. `**` matches any number of folders. They apply in
-order: a pattern that starts with `!` removes the files it matches, and a
-later pattern can add them back.
+## Patterns
 
-**Review sets.** A set covers the files that its `paths` match and that
-also need review; with no `needs-review`, every matched file counts. The
-fingerprint of a set changes when the content of any of its files
-changes. A file that needs review but is in no set is shown as uncovered
-in the plan. `context` files are listed by `--elaborate` only; they are
-not part of the fingerprint or the coverage.
+Patterns are matched against paths relative to the folder, with forward
+slashes. `**` matches any number of folders. They apply in order: a pattern
+that starts with `!` removes the files it matches, and a later pattern can
+add them back.
 
-**Lint.** `--lint` prints no banner, and nothing at all when the file is
-valid; see [[#lint]]. Each issue is one line:
+## Review sets
 
-```text
-<file>: <error|warning>: <message>
-```
+A set covers the files that its `paths` match and that also need review; with
+no `needs-review`, every matched file counts. The fingerprint of a set changes
+when the content of any of its files changes. A file that needs review but is
+in no set is shown as uncovered in the plan. `context` files are listed by
+--elaborate only; they are not part of the fingerprint or the coverage.
 
-A YAML syntax error also gives the line and column. A missing
-`evidence-source`, `type`, or (except for type `none`) `location`, an
-unknown source type, a set without `id`, `title`, or `paths`, and a
-duplicate id are errors. A blank list entry is a warning. The run exits
-1 only when there are errors, as [[#lint-missing]] shows. The plan,
-report, and other operations check the file the same way first, and stop
-on errors.
+## Lint
+
+--lint prints no banner, and nothing at all when the file is valid. Each
+issue is one line, `FILE: error: MESSAGE` or `FILE: warning: MESSAGE`. A YAML
+syntax error also gives the line and column.
+
+A missing `evidence-source`, `type`, or (except for type `none`) `location`,
+an unknown source type, a set without `id`, `title`, or `paths`, and a
+duplicate id are errors. A blank list entry is a warning. The run exits 1
+only when there are errors (example: [[#lint-missing]]). The plan, report,
+and other operations check the file the same way first, and stop on errors.
