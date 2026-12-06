@@ -61,7 +61,7 @@ proving the CLI exposes operator guidance without requiring a definition file. T
 tested by `ReviewMark_HelpFlag_Invoked_OutputsUsageInformation`.
 
 **HelpTopics**: ReviewMark is invoked with `help` as the sole argument; it exits with code 0,
-the output lists every topic with its command, and no banner is printed. Invoked with
+the output lists every topic with its summary, and no banner is printed. Invoked with
 `help no-such-topic`, it exits with code 2 and the output names the topic. This scenario is
 tested by `ReviewMark_HelpTopics_HelpVerb_ListsTopics` and
 `ReviewMark_HelpTopics_UnknownTopic_ReturnsUsageError`.
