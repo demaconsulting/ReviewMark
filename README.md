@@ -168,7 +168,7 @@ reviewmark --dir \\reviews.example.com\evidence\ --index "2025/**/*.pdf" --index
 ## Command-Line Options
 
 | Option | Description |
-| --- | --- |
+| ------------------------- | ------------------------------------------------------------------------------ |
 | `-v`, `--version` | Display version information |
 | `-?`, `-h`, `--help` | Display help message |
 | `--silent` | Suppress console output |

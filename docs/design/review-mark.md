@@ -13,7 +13,7 @@ ReviewMark is organized as a single system composed of four subsystems and one s
 unit:
 
 | Item | Category | Responsibility |
-| --- | --- | --- |
+| ---- | -------- | -------------- |
 | Program | Unit | Process entry point; constructs the execution context and dispatches to subsystems |
 | Cli | Subsystem | Command-line argument parsing, output channel ownership, and the built-in help command |
 | Configuration | Subsystem | YAML configuration loading, validation, and review-set processing |
@@ -113,7 +113,7 @@ API, or graphical interface.
 - *Contract*: The following flags are recognized:
 
 | Flag | Description |
-| --- | --- |
+| ---- | ----------- |
 | `--version` / `-v` | Display version string and exit |
 | `--help` / `-?` / `-h` | Display usage information and exit |
 | `--silent` | Suppress all console output; exit code still signals success or failure |

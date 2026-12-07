@@ -38,7 +38,7 @@ creates a `Context` instance via `Context.Create(args)` inside a `using` block, 
 handler:
 
 | Exception | Action |
-| --- | --- |
+| --------- | ------ |
 | `IsExpectedError` returns true | Write `"Error: {message}"` to `Console.Error`; return 1 |
 | Any other exception | Write `"Unexpected error: {message}"` to `Console.Error`; rethrow |
 
@@ -138,7 +138,7 @@ or parsed. Output lines are tab-delimited because review-set IDs may contain spa
 fields are escaped with `PathHelpers.EscapeRecordField()` (`\` → `\\`, TAB → `\t`, LF → `\n`, CR → `\r`):
 
 | Line | Meaning |
-| --- | --- |
+| ---- | ------- |
 | `No affected review-sets` | Sentinel (not a record) written first when no review set is affected |
 | `affected<TAB><id><TAB><path>` | One line per affected review set and matching changed file |
 | `unreviewed<TAB><path>` | A changed file that needs review but matches no review set's `paths` |
@@ -172,7 +172,7 @@ If `hasIssues` is false, does nothing. If `context.Enforce` is true, calls
 ### Error Handling
 
 | Exception | Source | Handling |
-| --- | --- | --- |
+| --------- | ------ | -------- |
 | `ArgumentException` | `Context.Create()` | Caught in `Main()`; return 1 |
 | `InvalidOperationException` | `Context.Create()`, `RunDefinitionLogic()` | Caught in `Main()`; return 1 |
 | File, data, parser, or HTTP exception | Any subsystem | Caught in `Main()`; return 1 |
