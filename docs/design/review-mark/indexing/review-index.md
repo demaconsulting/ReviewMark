@@ -14,7 +14,7 @@ built from PDF scans, or is simply absent.
 **`ReviewIndex` instance state:**
 
 | Field | Type | Description |
-| --- | --- | --- |
+| ----- | ---- | ----------- |
 | Internal store | `Dictionary<string, Dictionary<string, ReviewEvidence>>` | Evidence records by `(Id, Fingerprint)` |
 
 The two-level dictionary indexes evidence records by `(Id, Fingerprint)` for O(1) lookup. It is
@@ -96,7 +96,7 @@ Returns all `ReviewEvidence` records with the given `id`. Returns an empty list 
 #### Error Handling
 
 | Exception | Source | Handling |
-| --- | --- | --- |
+| --------- | ------ | -------- |
 | `InvalidOperationException` | `Load()` — evidence source failure (see below) | Propagated to the caller |
 | `ArgumentException` | `Save(string)` — null or empty `filePath` | Propagated to the caller |
 | `InvalidOperationException` | `Save(string)` — file write failure | Propagated to the caller |

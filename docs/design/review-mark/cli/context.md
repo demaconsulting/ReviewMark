@@ -13,7 +13,7 @@ as both a configuration carrier and an output mechanism.
 #### Data Model
 
 | Property | Type | Description |
-| --- | --- | --- |
+| -------- | ---- | ----------- |
 | `Version` | `bool` | Requests version display |
 | `Help` | `bool` | Requests help display |
 | `Silent` | `bool` | Suppresses console output |

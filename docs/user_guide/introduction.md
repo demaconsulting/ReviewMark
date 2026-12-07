@@ -292,7 +292,7 @@ printed when `--affected` is combined with `--help` or `--validate`, because aff
 separated by a single tab character because review-set IDs and paths may contain spaces:
 
 | Line | Meaning |
-| --- | --- |
+| --------------------------------- | -------------------------------------------------------------------- |
 | `affected<TAB><id><TAB><path>` | The changed file `<path>` belongs to review set `<id>` |
 | `unreviewed<TAB><path>` | A changed file that needs review but is in no review set |
 | `No affected review-sets` | Written first when no review set is affected (for example no input) |
@@ -431,7 +431,7 @@ An agent preparing a review of its changes can chain the commands:
 The following command-line options are supported:
 
 | Option | Description |
-| --- | --- |
+| ------------------------- | ------------------------------------------------------------------------------ |
 | `-v`, `--version` | Display version information |
 | `-?`, `-h`, `--help` | Display help message |
 | `--silent` | Suppress console output |
@@ -494,7 +494,7 @@ ReviewMark is configured through a `.reviewmark.yaml` file, normally placed at t
 The file has four top-level keys:
 
 | Key | Required | Description |
-| :--- | :--- | :--- |
+| :---------------- | :------- | :------------------------------------------------------- |
 | `needs-review` | No | Glob patterns identifying all files that require review |
 | `evidence-source` | Yes | Location of the review evidence index |
 | `reviews` | Yes | List of review sets, each grouping related files |
@@ -542,7 +542,7 @@ A **review set** is a named group of files that are reviewed together as a singl
 has four fields:
 
 | Field | Required | Description |
-| :--- | :--- | :--- |
+| :-------- | :------- | :------------------------------------------------------- |
 | `id` | Yes | Stable identifier used in evidence PDFs |
 | `title` | Yes | Human-readable description shown in the plan and report |
 | `paths` | Yes | Ordered list of glob include/exclude patterns |
@@ -627,7 +627,7 @@ setup before an evidence store is provisioned).
 ### Source Types
 
 | Type | Description |
-| :--- | :--- |
+| :---------- | :---------------------------------------------------------------------------------- |
 | `none` | No evidence source; always returns an empty index (for initial project setup) |
 | `fileshare` | Full UNC or local file-system path to `index.json` |
 | `url` | Full HTTP or HTTPS URL to `index.json` |

@@ -14,7 +14,7 @@ compliance documents.
 **Top-level properties on a loaded `ReviewMarkConfiguration` instance:**
 
 | Property | Type | Description |
-| --- | --- | --- |
+| -------- | ---- | ----------- |
 | `NeedsReviewPatterns` | `IReadOnlyList<string>` | Ordered globs for files that need review (empty when omitted) |
 | `EvidenceSource` | `EvidenceSource` | Evidence-source block (`Type`, `Location`, optional credential env-var names) |
 | `Reviews` | `IReadOnlyList<ReviewSet>` | Ordered list of review-set definitions |
@@ -23,7 +23,7 @@ compliance documents.
 **YAML deserialization types (internal, not part of public API):**
 
 | Class | Description |
-| --- | --- |
+| ----- | ----------- |
 | `ReviewMarkYaml` | Root object: `NeedsReview` patterns, `EvidenceSource`, `Reviews` list, optional `Context` list |
 | `EvidenceSourceYaml` | Describes how to locate the evidence index (`type`, `location`, optional `credentials`) |
 | `ReviewSetYaml` | Describes a single review-set (`id`, `title`, `paths`, and optional `context` list) |
@@ -32,7 +32,7 @@ compliance documents.
 **Evidence source types:**
 
 | Type | Description |
-| --- | --- |
+| ---- | ----------- |
 | `none` | No evidence index; `location` is optional and ignored; all review-sets are Missing |
 | `fileshare` | Evidence index read from the file path in `location` |
 | `url` | Evidence index downloaded from the HTTP/HTTPS URL in `location` |
@@ -55,7 +55,7 @@ env var names and are not expanded.
 **Result and internal API types:**
 
 | Type | Description |
-| --- | --- |
+| ---- | ----------- |
 | `EvidenceSource` | Immutable record: `Type`, `Location`, `UsernameEnv`, `PasswordEnv` |
 | `ReviewSet` | Class: `Id`, `Title`, `Paths`, `Context`; methods `GetFingerprint` and `GetFiles` (see Key Methods) |
 | `LintSeverity` | Enum: `Warning`, `Error` |
@@ -217,7 +217,7 @@ types.
 #### Error Handling
 
 | Exception | Source | Handling |
-| --- | --- | --- |
+| --------- | ------ | -------- |
 | None | File open failure or unexpected I/O in `Load()` | Returned as an error-level `LintIssue` |
 | `ArgumentException` | Unknown review-set ID in `ElaborateReviewSet()` | Propagated to `Program.RunDefinitionLogic()` |
 | `ArgumentOutOfRangeException` | `markdownDepth > 5` in `ElaborateReviewSet()` | Propagated to the caller |
