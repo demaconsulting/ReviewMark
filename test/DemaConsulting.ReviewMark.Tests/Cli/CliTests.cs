@@ -629,10 +629,11 @@ public class CliTests
             }
 
             using var outWriter = new StringWriter();
+            using var stdinReader = new StringReader(stdin ?? string.Empty);
             Console.SetOut(outWriter);
             if (stdin != null)
             {
-                Console.SetIn(new StringReader(stdin));
+                Console.SetIn(stdinReader);
             }
 
             using var context = Context.Create(
@@ -864,7 +865,8 @@ public class CliTests
         var args = value == null ? new[] { "--affected", "-", option } : ["--affected", "-", option, value];
 
         // Act
-        var (exitCode, stdout, stderr) = RunMain(args, new StringReader(""));
+        using var emptyStdin = new StringReader("");
+        var (exitCode, stdout, stderr) = RunMain(args, emptyStdin);
 
         // Assert
         Assert.Equal(1, exitCode);
@@ -941,8 +943,9 @@ public class CliTests
             File.WriteAllText(defFile, "reviews: [");
 
             // Act
+            using var stdinReader = new StringReader("src/Core/A.cs\n");
             var (exitCode, stdout, stderr) = RunMain(
-                ["--definition", defFile, "--affected", "-"], new StringReader("src/Core/A.cs\n"));
+                ["--definition", defFile, "--affected", "-"], stdinReader);
 
             // Assert
             Assert.Equal(1, exitCode);
@@ -965,8 +968,9 @@ public class CliTests
         var missing = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".yaml");
 
         // Act
+        using var stdinReader = new StringReader("src/Core/A.cs\n");
         var (exitCode, stdout, stderr) = RunMain(
-            ["--definition", missing, "--affected", "-"], new StringReader("src/Core/A.cs\n"));
+            ["--definition", missing, "--affected", "-"], stdinReader);
 
         // Assert
         Assert.Equal(1, exitCode);

@@ -36,7 +36,7 @@ internal static class PdfTestHelper
     internal static void CreateMinimalPdf(string path, string keywords)
     {
         // Use PdfPig in tests because the production project already depends on it at runtime.
-        var builder = new PdfDocumentBuilder();
+        using var builder = new PdfDocumentBuilder();
         builder.DocumentInformation.Keywords = keywords;
         builder.AddPage(PageSize.A4);
         File.WriteAllBytes(path, builder.Build());
