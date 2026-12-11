@@ -152,9 +152,8 @@ public sealed class GlobMatcherTests : IDisposable
     {
         // Arrange — a fixture tree and an ordered pattern list using ** , exclude and re-include
         string[] files = ["src/A.cs", "src/Sub/B.cs", "src/Gen/C.cs", "src/Gen/Keep.cs", "docs/d.md", "top.cs"];
-        foreach (var file in files)
+        foreach (var full in files.Select(file => Path.Combine(_testDirectory, file)))
         {
-            var full = Path.Combine(_testDirectory, file);
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
             File.WriteAllText(full, "x");
         }

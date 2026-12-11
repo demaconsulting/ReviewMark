@@ -61,11 +61,12 @@ public class ProgramTests
         {
             using var outWriter = new StringWriter();
             using var errWriter = new StringWriter();
+            using var stdinReader = new StringReader(stdin ?? string.Empty);
             Console.SetOut(outWriter);
             Console.SetError(errWriter);
             if (stdin != null)
             {
-                Console.SetIn(new StringReader(stdin));
+                Console.SetIn(stdinReader);
             }
 
             using var context = Context.Create(args);
