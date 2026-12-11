@@ -1492,14 +1492,16 @@ public class IntegrationTests
             _dllPath,
             "help");
 
-        // Assert: the index shows how to ask for a topic and lists every topic, without the banner
+        // Assert: the index shows how to ask for a topic, its table rows are exactly the expected topics,
+        // and there is no banner
         Assert.Equal(0, exitCode);
         Assert.Contains($"{HelpCommand.ToolName} help <topic>", output);
-        var lines = output.Split('\n').Select(line => line.TrimEnd('\r')).ToList();
-        foreach (var topic in HelpCommand.RootCardIds)
-        {
-            Assert.Contains(lines, line => line.StartsWith($"{topic} ", StringComparison.Ordinal));
-        }
+        Assert.Equal(
+            [
+                "getting-started", "command-line", "configuration", "evidence", "plan-and-report", "elaborate",
+                "affected", "enforcement", "self-validation", "troubleshooting"
+            ],
+            Cli.HelpCommandTests.ParseTopicRows(output).Select(row => row.Topic));
 
         Assert.DoesNotContain("Copyright", output);
     }
