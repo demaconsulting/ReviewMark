@@ -17,6 +17,7 @@ ReviewMark uses three complementary approaches to verify OTS software items.
 - xUnit is qualified through successful execution of the ReviewMark test suites and their TRX
   outputs because the repository depends on xUnit for test discovery, execution, and reporting.
 - OTS tools such as BuildMark, CanvasNet, FileAssert, LintMark, Pandoc, ReqStream, SarifMark,
+  SbomMark,
   SonarMark, SysML2Tools, TextLint, VersionMark, WeasyPrint, and YamlLint are verified through a
   combination of self-validation (`--validate`) and output assertions in the GitHub Actions workflow
   defined in `.github/workflows/build.yaml`. SonarScanner has no self-validation; a FileAssert check
@@ -34,7 +35,8 @@ as CI artifacts. Primary evidence includes:
   `artifacts/yamllint-self-validation.trx`, `artifacts/textlint-self-validation.trx`,
   `artifacts/lintmark-self-validation.trx`, `artifacts/canvasnet-self-validation.trx`,
   `artifacts/versionmark-self-validation.trx`,
-  `artifacts/sarifmark-self-validation.trx`, `artifacts/sonarmark-self-validation.trx`,
+  `artifacts/sarifmark-self-validation.trx`, `artifacts/sbommark-self-validation-{os}.trx`,
+  `artifacts/sonarmark-self-validation.trx`,
   `artifacts/sysml2tools-self-validation.trx`, and `artifacts/reqstream-self-validation.trx`
 - `dotnet test` TRX output from the repository test projects, which provides evidence for xUnit
   and for runtime libraries exercised by ReviewMark unit and integration tests
@@ -43,8 +45,9 @@ as CI artifacts. Primary evidence includes:
   `artifacts/fileassert-design.trx`, `artifacts/fileassert-verification.trx`,
   `artifacts/fileassert-user-guide.trx`, `artifacts/fileassert-self-validation.trx`, and
   `artifacts/fileassert-requirements.trx`, which confirm Pandoc and WeasyPrint produced the
-  expected documents and metadata, and `artifacts/fileassert-sonarscanner-{os}.trx`, which confirms
-  SonarScanner submitted its analysis
+  expected documents and metadata, `artifacts/fileassert-sonarscanner-{os}.trx`, which confirms
+  SonarScanner submitted its analysis, and `artifacts/fileassert-sbommark-{os}.trx`, which confirms
+  SbomMark embedded both SBOM formats in the package
 - VersionMark capture artifacts that record the exact OTS tool versions used during the build and
   support upgrade impact assessment
 

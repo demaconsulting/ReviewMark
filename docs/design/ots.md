@@ -60,6 +60,7 @@ are in `ots/tools/`:
 - Pandoc: Markdown-to-HTML conversion tool
 - ReqStream: requirements traceability tool
 - SarifMark: SARIF report conversion tool
+- SbomMark: package SBOM generation and checking tool (*SbomMark OTS Design*)
 - SonarMark: SonarCloud quality report tool
 - SonarScanner: SonarCloud analysis submission tool
 - SysML2Tools: architecture model validation and diagram rendering tool (*SysML2Tools OTS Design*)
