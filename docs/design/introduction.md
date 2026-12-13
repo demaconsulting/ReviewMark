@@ -29,7 +29,7 @@ Runtime OTS items (shipped with ReviewMark), with integration and usage design:
 - **YamlDotNet**
 
 OTS tools (never shipped) are shown in the Toolchain of *OTS Dependencies*. Design pages are optional
-for tools; SysML2Tools is the only tool with one.
+for tools; SbomMark and SysML2Tools are the only tools with one.
 
 The following topics are out of scope:
 
@@ -95,7 +95,7 @@ how ReviewMark integrates the third-party library; their artifacts sit parallel 
 - Design: `docs/design/ots/{ots-name}.md`
 - Verification: `docs/verification/ots/{ots-name}.md`
 - OTS tools use the same paths under an `ots/tools/` subfolder; their design page is optional and
-  present only for SysML2Tools
+  present only for SbomMark and SysML2Tools
 
 Review-sets: defined in `.reviewmark.yaml`
 

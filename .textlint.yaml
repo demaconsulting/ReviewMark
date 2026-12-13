@@ -46,6 +46,7 @@ enableGlobDot: true
 # Project-specific technical terms and tool names
 words:
   - CIFS
+  - cyclonedx
   - dema
   - Dema
   - DEMA
@@ -66,6 +67,8 @@ words:
   - sarif
   - Sarif
   - SARIF
+  - sbommark
+  - sboms
   - Sensmetry
   - selftest
   - shopt

@@ -349,6 +349,13 @@ reviews:
       - "docs/reqstream/ots/tools/sarifmark.yaml"
       - "docs/verification/ots/tools/sarifmark.md"
 
+  - id: OTS-SbomMark
+    title: Review that SbomMark Provides Required Functionality
+    paths:
+      - "docs/reqstream/ots/tools/sbommark.yaml"
+      - "docs/design/ots/tools/sbommark.md"
+      - "docs/verification/ots/tools/sbommark.md"
+
   - id: OTS-SonarMark
     title: Review that SonarMark Provides Required Functionality
     paths:

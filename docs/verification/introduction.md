@@ -46,6 +46,7 @@ OTS tools (build, test, documentation, and compliance tooling that never ships):
 - **Pandoc**
 - **ReqStream**
 - **SarifMark**
+- **SbomMark**
 - **SonarMark**
 - **SonarScanner**
 - **SysML2Tools**
@@ -105,6 +106,7 @@ OTS Tools (Toolchain; qualification evidence in docs/verification/ots/tools/):
 ├── Pandoc
 ├── ReqStream
 ├── SarifMark
+├── SbomMark
 ├── SonarMark
 ├── SonarScanner
 ├── SysML2Tools
