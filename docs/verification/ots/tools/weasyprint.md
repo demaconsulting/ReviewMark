@@ -15,7 +15,8 @@ project-specific issues have been observed in this validated document-rendering 
 ### Test Scenarios
 
 **WeasyPrintBuildNotesPdf**: The Build Notes HTML output is rendered to a valid PDF with the
-expected title, author, subject, minimum page count, and visible "Build Notes" content. This
+expected title, author, subject, minimum page count, and visible "Build Notes" content, including the SBOM section
+("Dependency Report" and a shipped component). This
 scenario is tested by `WeasyPrint_BuildNotesPdf`.
 
 **WeasyPrintCodeQualityPdf**: The Code Quality HTML output is rendered to a valid PDF with the
