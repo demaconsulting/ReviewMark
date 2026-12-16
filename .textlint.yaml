@@ -46,6 +46,7 @@ enableGlobDot: true
 # Project-specific technical terms and tool names
 words:
   - CIFS
+  - Cropp
   - cyclonedx
   - dema
   - Dema
@@ -60,6 +61,7 @@ words:
   - ncipollo
   - nestings
   - netstandard
+  - nullglob
   - ordinally
   - pdfpig
   - planfile

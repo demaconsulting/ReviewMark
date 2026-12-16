@@ -19,11 +19,11 @@ version.
 
 ### Test Scenarios
 
-**PandocBuildNotesHtmlGeneration**: Pandoc converts the build notes collection
-into `docs/build_notes/generated/build_notes.html`, proving it can render the
-repository's release-note inputs into HTML with a valid title and expected
-content. The expected outcome is a passing FileAssert check for the generated
-file. This scenario is tested by `Pandoc_BuildNotesHtml`.
+**PandocBuildNotesHtmlGeneration**: Pandoc converts the build notes collection into
+`docs/build_notes/generated/build_notes.html`, proving it can render the repository's release-note inputs into HTML with
+a valid title and expected content, including the SBOM section ("Dependency Report" and a shipped component). The
+expected outcome is a passing FileAssert check for the generated file. This scenario is tested by
+`Pandoc_BuildNotesHtml`.
 
 **PandocCodeQualityHtmlGeneration**: Pandoc converts the code quality collection
 into `docs/code_quality/generated/quality.html`, proving it can render the
