@@ -129,8 +129,8 @@ always written to stderr, even with `--silent`), and stops if `Configuration` is
 
 Reads the changed-file list from standard input (`--affected -`) or from the named file. Read failures (`IOException`,
 `UnauthorizedAccessException`, `NotSupportedException`, `ObjectDisposedException`, `ArgumentException`,
-`SecurityException`) for either source are wrapped in `InvalidOperationException` ("Failed to read changed-files list
-'<source>': ..."; the source text for stdin is `standard input`). The text is parsed with
+`SecurityException`) for either source are wrapped in `InvalidOperationException` (`Failed to read changed-files list
+'<source>': ...`; the source text for stdin is `standard input`). The text is parsed with
 `PathHelpers.ParseChangedPaths(text, directory)` and passed to `config.GetAffectedReviewSets()`. The list is read once
 and no git command or file-system lookup of the changed paths is performed. Output is written via `context.WriteLine()`
 (so `--silent` and `--log` apply), and the application banner is suppressed for `--affected` so the output can be piped

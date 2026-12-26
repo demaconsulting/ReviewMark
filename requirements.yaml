@@ -1,5 +1,10 @@
 ---
-root-tags: [system, quality]
+# Requirements tagged with a root tag are the roots; ReqStream reports any requirement
+# not reachable from one through children links as orphaned (--enforce fails the build).
+# Declaring them here means every ReqStream run checks for orphans without extra flags.
+root-tags:
+  - system
+  - quality
 includes:
   - docs/reqstream/review-mark.yaml
   - docs/reqstream/quality.yaml
@@ -22,8 +27,7 @@ includes:
   - docs/reqstream/ots/tools/versionmark.yaml
   - docs/reqstream/ots/tools/sarifmark.yaml
   - docs/reqstream/ots/tools/sonarmark.yaml
-  - docs/reqstream/ots/tools/pandoc.yaml
-  - docs/reqstream/ots/tools/weasyprint.yaml
+  - docs/reqstream/ots/tools/printmark.yaml
   - docs/reqstream/ots/tools/fileassert.yaml
   - docs/reqstream/ots/dema-consulting-test-results.yaml
   - docs/reqstream/ots/microsoft-extensions-file-system-globbing.yaml

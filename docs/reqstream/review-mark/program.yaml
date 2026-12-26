@@ -148,7 +148,7 @@ sections:
 
           - id: ReviewMark-Program-Affected-Records-Format
             title: >-
-              The Program unit shall print 'affected<TAB>id<TAB>path' records for each file of each
+              The Program unit shall print `affected<TAB>id<TAB>path` records for each file of each
               affected review set.
             justification: |
               IDs and paths may contain spaces; tab-delimited records keep the output parseable
@@ -182,7 +182,7 @@ sections:
 
           - id: ReviewMark-Program-Affected-Unreviewed-Records
             title: >-
-              The Program unit shall print 'unreviewed<TAB>path' records for changed files that need
+              The Program unit shall print `unreviewed<TAB>path` records for changed files that need
               review but match no review-set paths.
             justification: |
               Uncovered files identify gaps in the review definition.

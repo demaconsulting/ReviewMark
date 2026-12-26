@@ -54,10 +54,10 @@ are in `ots/tools/`:
 ![OTS Tools](ToolchainView.svg)
 
 - BuildMark: build-notes documentation tool
-- CanvasNet: diagram rendering Pandoc filter and image tool
+- CanvasNet: image rendering and comparison tool for the README banner
 - FileAssert: document assertion tool
 - LintMark: Markdown lint and auto-fix tool
-- Pandoc: Markdown-to-HTML conversion tool
+- PrintMark: Markdown-to-PDF document compilation tool (*PrintMark OTS Design*)
 - ReqStream: requirements traceability tool
 - SarifMark: SARIF report conversion tool
 - SbomMark: package SBOM generation and checking tool (*SbomMark OTS Design*)
@@ -66,7 +66,6 @@ are in `ots/tools/`:
 - SysML2Tools: architecture model validation and diagram rendering tool (*SysML2Tools OTS Design*)
 - TextLint: spell-check tool
 - VersionMark: tool-version documentation tool
-- WeasyPrint: HTML-to-PDF conversion tool
 - xUnit: unit-testing framework
 - YamlLint: YAML lint and auto-fix tool
 

@@ -43,7 +43,7 @@ OTS tools (build, test, documentation, and compliance tooling that never ships):
 - **CanvasNet**
 - **FileAssert**
 - **LintMark**
-- **Pandoc**
+- **PrintMark**
 - **ReqStream**
 - **SarifMark**
 - **SbomMark**
@@ -52,7 +52,6 @@ OTS tools (build, test, documentation, and compliance tooling that never ships):
 - **SysML2Tools**
 - **TextLint**
 - **VersionMark**
-- **WeasyPrint**
 - **xUnit**
 - **YamlLint**
 
@@ -103,7 +102,7 @@ OTS Tools (Toolchain; qualification evidence in docs/verification/ots/tools/):
 ├── CanvasNet
 ├── FileAssert
 ├── LintMark
-├── Pandoc
+├── PrintMark
 ├── ReqStream
 ├── SarifMark
 ├── SbomMark
@@ -112,7 +111,6 @@ OTS Tools (Toolchain; qualification evidence in docs/verification/ots/tools/):
 ├── SysML2Tools
 ├── TextLint
 ├── VersionMark
-├── WeasyPrint
 ├── xUnit
 └── YamlLint
 ```

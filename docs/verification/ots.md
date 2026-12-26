@@ -16,9 +16,9 @@ ReviewMark uses three complementary approaches to verify OTS software items.
   verified through the HelpCommand unit tests and the help integration tests.
 - xUnit is qualified through successful execution of the ReviewMark test suites and their TRX
   outputs because the repository depends on xUnit for test discovery, execution, and reporting.
-- OTS tools such as BuildMark, CanvasNet, FileAssert, LintMark, Pandoc, ReqStream, SarifMark,
+- OTS tools such as BuildMark, CanvasNet, FileAssert, LintMark, PrintMark, ReqStream, SarifMark,
   SbomMark,
-  SonarMark, SysML2Tools, TextLint, VersionMark, WeasyPrint, and YamlLint are verified through a
+  SonarMark, SysML2Tools, TextLint, VersionMark, and YamlLint are verified through a
   combination of self-validation (`--validate`) and output assertions in the GitHub Actions workflow
   defined in `.github/workflows/build.yaml`. SonarScanner has no self-validation; a FileAssert check
   confirms that it submitted the analysis of the build.
@@ -44,7 +44,7 @@ as CI artifacts. Primary evidence includes:
   `artifacts/fileassert-code-quality.trx`, `artifacts/fileassert-code-review.trx`,
   `artifacts/fileassert-design.trx`, `artifacts/fileassert-verification.trx`,
   `artifacts/fileassert-user-guide.trx`, `artifacts/fileassert-self-validation.trx`, and
-  `artifacts/fileassert-requirements.trx`, which confirm Pandoc and WeasyPrint produced the
+  `artifacts/fileassert-requirements.trx`, which confirm PrintMark produced the
   expected documents and metadata, `artifacts/fileassert-sonarscanner-{os}.trx`, which confirms
   SonarScanner submitted its analysis, and `artifacts/fileassert-sbommark-{os}.trx`, which confirms
   SbomMark embedded both SBOM formats in the package
