@@ -1,5 +1,10 @@
 ---
-root-tags: [system, quality]
+# Requirements tagged with a root tag are the roots; ReqStream reports any requirement
+# not reachable from one through children links as orphaned (--enforce fails the build).
+# Declaring them here means every ReqStream run checks for orphans without extra flags.
+root-tags:
+  - system
+  - quality
 includes:
   - docs/reqstream/review-mark.yaml
   - docs/reqstream/quality.yaml

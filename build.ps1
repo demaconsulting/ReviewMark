@@ -1,15 +1,18 @@
 # build.ps1
 #
 # PURPOSE:
-#   Builds the ReviewMark solution in Release configuration and runs the unit tests, either all of
-#   them (-All, the full local build and test run) or only the test projects a change affects
-#   (-Changed).
+#   Builds the ReviewMark solution in Release configuration and runs the unit tests, either all of them
+#   (-All, the full local build and test run) or only the test projects a change affects
+#   (-Changed / -Project).
 #
 # USAGE:
 #   pwsh ./build.ps1 -Help                     Print the usage text and exit 0
 #   pwsh ./build.ps1 -All                      Full local build and all tests
 #   pwsh ./build.ps1 -Changed [-Base <ref>]    Only the test projects affected by the changes since <ref>
 #                                              (default origin/main, else main) plus uncommitted changes
+#   pwsh ./build.ps1 -Project Tests            Only the test projects affected by the named projects (full or short
+#                                              names: Pdf finds X.Y.Pdf, Core is the core library, aliases from
+#                                              $ProjectAliases also work; -Help lists this repository's names)
 #   pwsh ./build.ps1 -Changed -Property Version=0.0.0-run.123
 #                                              Forward MSBuild properties (-p:Name=Value) to every dotnet build and
 #                                              dotnet test, with any scope; several as -Property A=1,B=2
@@ -22,7 +25,7 @@
 #   build (solution, project, props/targets, global.json, .editorconfig, nuget.config, tool manifest,
 #   this script, scripts/ProjectScripts.psm1) fall back to the full build; repository files tests read
 #   at run time select their test projects through $RuntimeReads; other changes the build does not
-#   read select nothing. ReviewMark has one source project, so no -Project switch is offered.
+#   read select nothing. ReviewMark has one source project, so the -Project switch only names its projects.
 #
 #   The test platform is detected from global.json: "test": { "runner": "Microsoft.Testing.Platform" } runs
 #   'dotnet test --project <path> --report-trx', anything else runs VSTest 'dotnet test <path> --logger trx';
@@ -52,6 +55,9 @@ param(
     # Git reference to compare against for -Changed (default: origin/main, else main).
     [string]$Base,
 
+    # Build and test only the projects affected by these projects (full or short names, e.g. Core, Tests).
+    [string[]]$Project,
+
     # MSBuild properties (Name=Value) forwarded to every dotnet build and dotnet test, e.g. Version=1.2.3.
     [string[]]$Property,
 
@@ -68,6 +74,15 @@ Import-Module (Join-Path $PSScriptRoot 'scripts/ProjectScripts.psm1') -Force
 # project item), mapped to the test project that reads them. Keep in step with the tests. ReviewMark's tests
 # read no repository files at run time (they use temporary directories and the built binaries).
 $RuntimeReads = [ordered]@{}
+
+# [PROJECT-SPECIFIC] Short -Project names that no resolution rule can derive (exact name, unique dot-segment suffix,
+# Core), as data: alias = project name. Empty by default. Example:
+#   $ProjectAliases = @{ Ots = 'OtsSoftwareTests'; App = 'DemaConsulting.Foo' }
+$ProjectAliases = @{}
+
+# [PROJECT-SPECIFIC] Folders scanned for projects. List every root once here when projects live outside src/, test/,
+# and tools/ (for example demo, samples, benchmarks); leave out folders of fixture projects that are test inputs.
+$ProjectRoots = @('src', 'test', 'tools')
 
 # Test platform: global.json selects Microsoft.Testing.Platform with "test": { "runner": "Microsoft.Testing.Platform" };
 # otherwise VSTest is used. The platform decides the 'dotnet test' arguments (see Invoke-DotnetTest).
@@ -96,17 +111,20 @@ function Invoke-DotnetTest {
 # ==============================================================================
 
 function Show-Usage {
-    Write-ScriptUsage -Script 'build.ps1' `
+    Write-ScriptUsage -Script 'build.ps1' -IterateWith '-Changed (or -Project)' `
         -Purpose 'build the solution (Release) and run the unit tests.' `
         -Options ([ordered]@{
             '-All'                   = 'Full local build and all tests; cannot be combined with another scope.'
             '-Changed'               = 'Only the test projects affected by files changed since the base, plus uncommitted files.'
             '-Base <ref>'            = 'Base reference for -Changed (default origin/main, else main).'
+            '-Project <names>'       = 'Only the test projects affected by these projects (full or short names, e.g. Tests).'
             '-Property <Name=Value>' = 'MSBuild property for every dotnet build and test; several as A=1,B=2.'
             '-DryRun'                = 'Print what would be built, tested, and skipped, then exit 0 without running anything.'
             '-Help'                  = 'Print this text and exit 0.'
         }) `
-        -Examples @('-Changed', '-Changed -DryRun', '-Changed -Property Version=0.0.0-run.123', '-All')
+        -ChecksLabel 'Projects and aliases (-Project names; short names such as Core or Tests also work)' `
+        -Checks @(try { Get-ProjectNameList (Get-ProjectGraph -Root $ProjectRoots) $ProjectAliases } catch { }) `
+        -Examples @('-Changed', '-Project Core', '-Changed -DryRun', '-Changed -Property Version=0.0.0-run.123', '-All')
 }
 
 if ($Help) { Show-Usage; exit 0 }
@@ -114,6 +132,7 @@ if ($Help) { Show-Usage; exit 0 }
 $scopeProblems = Test-ScopeArguments -Base $Base -Scopes ([ordered]@{
         All     = $All.IsPresent
         Changed = $Changed.IsPresent
+        Project = [bool]$Project
     })
 if ($scopeProblems.Count -gt 0) {
     $scopeProblems | ForEach-Object { Write-Host "Error: $_" }
@@ -130,15 +149,31 @@ if ($PropertyArgs.Count -gt 0) { Write-Host "MSBuild properties: $($PropertyArgs
 $buildError = $false
 
 # ==============================================================================
-# SCOPED BUILD (-Changed)
+# SCOPED BUILD (-Changed / -Project)
 # Selects the affected test projects; falls back to the full build when needed.
 # ==============================================================================
 
 $scoped = $false
 if (-not $All) {
-    $graph = Get-ProjectGraph
+    $graph = Get-ProjectGraph -Root $ProjectRoots
     $selected = [System.Collections.Generic.HashSet[string]]::new()
     $fullReason = $null
+
+    $names = @($Project | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $known = (Get-ProjectNameList $graph $ProjectAliases) -join ', '
+    if ($Project -and $names.Count -eq 0) {
+        Write-Host "Error: no project named in '$($Project -join ' ')'. Known projects: $known"
+        exit 1
+    }
+    foreach ($single in $names) {
+        try { $resolved = Resolve-ProjectName $graph $single $ProjectAliases }
+        catch { Write-Host "Error: $($_.Exception.Message)"; exit 1 }
+        if (-not $resolved) {
+            Write-Host "Unknown project '$single'. Known projects: $known"
+            exit 1
+        }
+        [void]$selected.Add($resolved)
+    }
 
     if ($Changed) {
         $changedFiles = Get-ChangedFiles -Base $Base
