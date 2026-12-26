@@ -15,6 +15,7 @@
 - **self-hosted-tool**: `reviewmark` is built in this repository and is not pinned in `.config/dotnet-tools.json`; run
   its fresh build with `dotnet run --project src/DemaConsulting.ReviewMark --framework net10.0 --`, and wherever shared
   files say `dotnet reviewmark` or that it is pinned, run that command instead
+
 # Project Structure
 
 ```text

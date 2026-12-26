@@ -324,11 +324,12 @@ reviews:
       - "docs/reqstream/ots/tools/lintmark.yaml"
       - "docs/verification/ots/tools/lintmark.md"
 
-  - id: OTS-Pandoc
-    title: Review that Pandoc Provides Required Functionality
+  - id: OTS-PrintMark
+    title: Review that PrintMark Provides Required Functionality
     paths:
-      - "docs/reqstream/ots/tools/pandoc.yaml"
-      - "docs/verification/ots/tools/pandoc.md"
+      - "docs/reqstream/ots/tools/printmark.yaml"
+      - "docs/design/ots/tools/printmark.md"
+      - "docs/verification/ots/tools/printmark.md"
 
   - id: OTS-PdfPig
     title: Review that PdfPig Provides Required Functionality
@@ -386,12 +387,6 @@ reviews:
     paths:
       - "docs/reqstream/ots/tools/versionmark.yaml"
       - "docs/verification/ots/tools/versionmark.md"
-
-  - id: OTS-WeasyPrint
-    title: Review that WeasyPrint Provides Required Functionality
-    paths:
-      - "docs/reqstream/ots/tools/weasyprint.yaml"
-      - "docs/verification/ots/tools/weasyprint.md"
 
   - id: OTS-xUnit
     title: Review that xUnit Provides Required Functionality

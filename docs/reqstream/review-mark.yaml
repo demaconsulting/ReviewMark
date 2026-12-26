@@ -283,7 +283,7 @@ sections:
           The tool shall write --affected results as escaped tab-delimited records on standard output.
         justification: |
           Scripts and agents parse the output, so the format must be deterministic: records are
-          'affected<TAB>id<TAB>path' and 'unreviewed<TAB>path' with backslash, TAB, LF and CR escaped.
+          `affected<TAB>id<TAB>path` and `unreviewed<TAB>path` with backslash, TAB, LF and CR escaped.
         tags: [system]
         tests:
           - ReviewMark_AffectedFlag_ExactOutputFormat_NoBannerNoStderr

@@ -1,0 +1,49 @@
+---
+# ReviewMark Verification Design Document, built by PrintMark
+printmark: 1
+language: en-US
+theme: [../theme/dema.theme.yaml]
+heading-numbers: {enabled: true, depth: 3}
+pdfa: a3u
+parts:
+  - {id: cover, kind: cover, template: cover}
+  - {id: contents, kind: toc, title: Contents, depth: 3, start: next}
+  - id: verification
+    start: next
+    files:
+      - title.txt
+      - introduction.md
+      - review-mark.md
+      - review-mark/program.md
+      - review-mark/cli.md
+      - review-mark/cli/context.md
+      - review-mark/cli/help-command.md
+      - review-mark/configuration.md
+      - review-mark/configuration/review-mark-configuration.md
+      - review-mark/configuration/glob-matcher.md
+      - review-mark/indexing.md
+      - review-mark/indexing/review-index.md
+      - review-mark/indexing/path-helpers.md
+      - review-mark/self-test.md
+      - review-mark/self-test/validation.md
+      - ots.md
+      - ots/dema-consulting-test-results.md
+      - ots/help-cards.md
+      - ots/microsoft-extensions-file-system-globbing.md
+      - ots/pdfpig.md
+      - ots/yamldotnet.md
+      - ots/tools/buildmark.md
+      - ots/tools/canvasnet.md
+      - ots/tools/fileassert.md
+      - ots/tools/lintmark.md
+      - ots/tools/printmark.md
+      - ots/tools/reqstream.md
+      - ots/tools/sarifmark.md
+      - ots/tools/sbommark.md
+      - ots/tools/sonarmark.md
+      - ots/tools/sonarscanner.md
+      - ots/tools/sysml2tools.md
+      - ots/tools/textlint.md
+      - ots/tools/versionmark.md
+      - ots/tools/xunit.md
+      - ots/tools/yamllint.md

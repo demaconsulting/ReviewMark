@@ -199,7 +199,7 @@ sections:
             children: [ReviewMark-Program-Dispatch]
 
           - id: ReviewMark-Cmd-Elaborate
-            title: The tool shall support --elaborate <id> flag to print a Markdown elaboration of a review set.
+            title: The tool shall support the `--elaborate <id>` flag to print a Markdown elaboration of a review set.
             justification: |
               When preparing for a review, the reviewer needs the review set ID, its current
               fingerprint, and the full sorted list of files to be reviewed. The --elaborate
@@ -211,8 +211,8 @@ sections:
 
           - id: ReviewMark-Cmd-Affected-Option
             title: >-
-              The tool shall accept --affected <file|-> to read a changed-file list from a file or
-              standard input.
+              The tool shall accept `--affected` with a file path or a dash to read a changed-file list from a
+              file or standard input.
             justification: |
               Reviewers and agents need to know which review sets must be re-reviewed after a
               change. The flag takes a required value: a file path, or '-' for standard input.
