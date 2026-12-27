@@ -560,22 +560,30 @@ public sealed class ReviewMarkConfigurationTests : IDisposable
     [Fact]
     public void ReviewMarkConfiguration_Load_Tags_CoreAcceptedOthersRefusedWithPosition()
     {
-        // Arrange — a Core tag on an id, and a custom tag on the needs-review list
+        // Arrange — a Core tag on an id, a custom tag on the needs-review list, and a tag in the Core namespace that
+        // is not a Core tag
         var coreFile = PathHelpers.SafePathCombine(_testDirectory, "core.yaml");
         var customFile = PathHelpers.SafePathCombine(_testDirectory, "custom.yaml");
+        var namespaceFile = PathHelpers.SafePathCombine(_testDirectory, "namespace.yaml");
         File.WriteAllText(coreFile, "evidence-source:\n  type: none\nreviews:\n  - id: !!str R1\n    title: T\n    paths: [\"a/**\"]\n");
         File.WriteAllText(customFile, "needs-review: !foo [\"a/**\"]\nevidence-source:\n  type: none\n");
+        File.WriteAllText(namespaceFile, "needs-review: !<tag:yaml.org,2002:custom> [\"a/**\"]\nevidence-source:\n  type: none\n");
 
         // Act
         var core = ReviewMarkConfiguration.Load(coreFile);
         var custom = ReviewMarkConfiguration.Load(customFile);
+        var inNamespace = ReviewMarkConfiguration.Load(namespaceFile);
 
-        // Assert — the Core tag loads; the custom tag is an error at line 1, column 15
+        // Assert — the Core tag loads; the custom tag is an error at line 1, column 15, and so is the other tag
         Assert.NotNull(core.Configuration);
         Assert.Null(custom.Configuration);
         var issue = Assert.Single(custom.Issues);
         Assert.EndsWith(":1:15", issue.Location);
         Assert.Equal("at line 1, column 15: Encountered an unresolved tag '!foo'", issue.Description);
+        Assert.Null(inNamespace.Configuration);
+        Assert.Equal(
+            "at line 1, column 15: Encountered an unresolved tag 'tag:yaml.org,2002:custom'",
+            Assert.Single(inNamespace.Issues).Description);
     }
 
     /// <summary>
@@ -648,6 +656,27 @@ public sealed class ReviewMarkConfigurationTests : IDisposable
         Assert.EndsWith(":4:1", issue.Location);
         Assert.Equal("at line 4, column 1: Expected 'StreamEnd', got 'DocumentStart'", issue.Description);
         Assert.Contains("line 4, column 1", ex.Message);
+    }
+
+    /// <summary>
+    ///     Test that a second document is refused as soon as it starts, so that a syntax error inside it is not the
+    ///     problem reported, as it always has been.
+    /// </summary>
+    [Fact]
+    public void ReviewMarkConfiguration_Load_MalformedSecondDocument_ReportsSecondDocumentNotSyntaxError()
+    {
+        // Arrange — the second document starts on line 4 and is not valid YAML
+        var configPath = PathHelpers.SafePathCombine(_testDirectory, ".reviewmark.yaml");
+        File.WriteAllText(configPath, "needs-review: [\"a/**\"]\nevidence-source:\n  type: none\n---\nneeds-review: [unclosed\n");
+
+        // Act
+        var result = ReviewMarkConfiguration.Load(configPath);
+
+        // Assert — the position and reason are those of the start of the second document
+        Assert.Null(result.Configuration);
+        var issue = Assert.Single(result.Issues);
+        Assert.EndsWith(":4:1", issue.Location);
+        Assert.Equal("at line 4, column 1: Expected 'StreamEnd', got 'DocumentStart'", issue.Description);
     }
 
     /// <summary>

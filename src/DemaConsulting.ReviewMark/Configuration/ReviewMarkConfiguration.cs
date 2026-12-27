@@ -153,7 +153,8 @@ file sealed class ReviewSetYaml
 ///     <para>
 ///         The node tree holds only the first document, and an alias that is used as a mapping key is
 ///         indistinguishable from the scalar it copies, so the whole text is first read as parsing events (no tree
-///         is built): that finds a syntax error anywhere, a second document, and a mapping key that is an alias
+///         is built): that finds a syntax error before the end of the first document, a second document (refused as
+///         soon as it starts, as it always has been), and a mapping key that is an alias
 ///         (<c>AnchorAlias</c> is not a <c>NodeEvent</c> in SharpYaml, so it is checked explicitly) or a collection.
 ///         The tree is then read by enumeration, in document order: a key that a mapping repeats is not an error,
 ///         and the last occurrence wins, as it always has; an unknown key is ignored together with its value; and a
@@ -176,10 +177,18 @@ file static class ReviewMarkYamlReader
     private const int MaxAliasExpansion = 100_000;
 
     /// <summary>
-    ///     The prefix of the tags of the YAML Core schema (<c>!!str</c> and its siblings), the only tags a
-    ///     configuration may carry.
+    ///     The tags of the YAML Core schema (<c>!!str</c> and its siblings), the only tags a configuration may carry.
     /// </summary>
-    private const string CoreTagPrefix = "tag:yaml.org,2002:";
+    private static readonly HashSet<string> CoreTags = new(StringComparer.Ordinal)
+    {
+        "tag:yaml.org,2002:null",
+        "tag:yaml.org,2002:bool",
+        "tag:yaml.org,2002:int",
+        "tag:yaml.org,2002:float",
+        "tag:yaml.org,2002:str",
+        "tag:yaml.org,2002:seq",
+        "tag:yaml.org,2002:map"
+    };
 
     /// <summary>
     ///     The tag of an explicit null.
@@ -279,7 +288,9 @@ file static class ReviewMarkYamlReader
     ///     Reads the whole text as parsing events and checks everything that the tree would not.
     /// </summary>
     /// <remarks>
-    ///     The checks are made in the order of the text, so the first problem found is the one reported. A node
+    ///     The checks are made in the order of the text, so the first problem found is the one reported. A second
+    ///     document is refused as soon as it starts, before its content is read, as it always has been, so a
+    ///     syntax error inside a second document is not the problem reported. A node
     ///     inside a mapping is alternately a key and a value; a key that is an alias or a collection is refused,
     ///     with the reason that names the event that was found where a scalar was expected.
     /// </remarks>
@@ -541,7 +552,7 @@ file static class ReviewMarkYamlReader
     private static bool IsNullNode(YamlElement node)
     {
         var tag = TagOf(node);
-        if (!string.IsNullOrEmpty(tag) && !tag.StartsWith(CoreTagPrefix, StringComparison.Ordinal))
+        if (!string.IsNullOrEmpty(tag) && !CoreTags.Contains(tag))
         {
             throw new YamlException(StartOf(node), StartOf(node), $"Encountered an unresolved tag '{tag}'");
         }

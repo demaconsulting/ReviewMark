@@ -66,6 +66,7 @@ sections:
               - ReviewMarkConfiguration_Load_SyntaxError_ReportsOneBasedPosition
               - ReviewMarkConfiguration_Load_UnknownAlias_ReportsPosition
               - ReviewMarkConfiguration_Load_SecondDocument_ReportsPositionOfSecondDocument
+              - ReviewMarkConfiguration_Load_MalformedSecondDocument_ReportsSecondDocumentNotSyntaxError
               - ReviewMarkConfiguration_Load_AliasOrCollectionAsKey_ReportsPosition
               - ReviewMarkConfiguration_Load_Tags_CoreAcceptedOthersRefusedWithPosition
               - ReviewMarkConfiguration_Load_ValueOfWrongShape_ReportsPositionOfValue

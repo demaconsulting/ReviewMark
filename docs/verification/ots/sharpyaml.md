@@ -55,6 +55,7 @@ first document, so a malformed later document is not seen by it. This scenario i
 `ReviewMarkConfiguration_Load_SyntaxError_ReportsOneBasedPosition`,
 `ReviewMarkConfiguration_Load_UnknownAlias_ReportsPosition`,
 `ReviewMarkConfiguration_Load_SecondDocument_ReportsPositionOfSecondDocument`,
+`ReviewMarkConfiguration_Load_MalformedSecondDocument_ReportsSecondDocumentNotSyntaxError`,
 `ReviewMarkConfiguration_Load_AliasOrCollectionAsKey_ReportsPosition`,
 `ReviewMarkConfiguration_Load_Tags_CoreAcceptedOthersRefusedWithPosition`,
 `ReviewMarkConfiguration_Load_ValueOfWrongShape_ReportsPositionOfValue`, and
@@ -107,6 +108,7 @@ modest (one level past the limit) except where the stack overflow is the point. 
     - `ReviewMarkConfiguration_Load_SyntaxError_ReportsOneBasedPosition`
     - `ReviewMarkConfiguration_Load_UnknownAlias_ReportsPosition`
     - `ReviewMarkConfiguration_Load_SecondDocument_ReportsPositionOfSecondDocument`
+    - `ReviewMarkConfiguration_Load_MalformedSecondDocument_ReportsSecondDocumentNotSyntaxError`
     - `ReviewMarkConfiguration_Load_AliasOrCollectionAsKey_ReportsPosition`
     - `ReviewMarkConfiguration_Load_Tags_CoreAcceptedOthersRefusedWithPosition`
     - `ReviewMarkConfiguration_Load_ValueOfWrongShape_ReportsPositionOfValue`

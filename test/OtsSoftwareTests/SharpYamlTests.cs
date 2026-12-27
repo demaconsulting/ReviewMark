@@ -282,11 +282,13 @@ public sealed class SharpYamlTests
         // Act: an anchor, an alias value, and an alias key
         var events = Events("a: &x [1]\nb: *x\n*x : 2\n");
         var aliases = events.OfType<AnchorAlias>().ToList();
+        var aliasEvents = events.Where(e => e is AnchorAlias).ToList();
 
         // Assert: two aliases named x, neither is a node event, at their zero-based positions; the anchor is on the node
         Assert.Equal("x", Assert.Single(events.OfType<SequenceStart>()).Anchor);
         Assert.Equal(["x", "x"], aliases.Select(alias => alias.Value).ToArray());
-        Assert.All(aliases, alias => Assert.False(((ParsingEvent)alias) is NodeEvent));
+        Assert.Equal(2, aliasEvents.Count);
+        Assert.All(aliasEvents, e => Assert.False(e is NodeEvent));
         Assert.Equal([(1, 3), (2, 0)], aliases.Select(alias => (alias.Start.Line, alias.Start.Column)).ToArray());
     }
 

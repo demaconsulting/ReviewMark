@@ -45,7 +45,8 @@ appears in a public signature. The deserialization models are private `file seal
    file and a stack overflow.
 2. `Deserialize` reads the first document and ignores the rest, and an alias used as a mapping key is
    indistinguishable from the scalar it copies. The reader therefore reads the whole text as events first: a syntax
-   error in any document fails the load, a second document is refused at its position, and a mapping key that is an
+   error in the first document (or before the second one starts) fails the load, a second document is refused at the
+   position where it starts, before its content is read (as it always has been), and a mapping key that is an
    alias or a collection is refused at its position (an alias is not a `NodeEvent` in SharpYaml, so it is checked
    explicitly). The tree is built next.
 3. The tree is read by enumeration, in document order, because a mapping that repeats a key throws for every keyed
@@ -53,7 +54,8 @@ appears in a public signature. The deserialization models are private `file seal
    matched by their text, so a quoted key matches. An unknown key is ignored with its value, and a YAML merge key
    (`<<`) is an ordinary unknown key and is not expanded.
 4. A scalar becomes a string as written (`123`, `yes`, and `010` are those strings); a plain `~`, `null`, or empty
-   scalar, or one tagged as null, is a null value. A tag outside the YAML Core schema on a node that is read is refused
+   scalar, or one tagged as null, is a null value. A tag outside the seven tags of the YAML Core schema (`null`, `bool`,
+   `int`, `float`, `str`, `seq`, and `map`) on a node that is read is refused
    at the node, as an unresolved tag. A node of the wrong kind (a scalar where a list is expected, or the reverse) is
    refused at the node.
 5. A `YamlException` is caught in `DeserializeRaw()` and reported with its one-based line and column, and its `Reason`
