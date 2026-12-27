@@ -15,5 +15,5 @@ package ReviewMark_ReviewMarkConfiguration {
     }
 
     // Deserializes the .reviewmark.yaml definition file.
-    dependency ReviewMarkConfiguration to OtsDependencies::YamlDotNet;
+    dependency ReviewMarkConfiguration to OtsDependencies::SharpYaml;
 }

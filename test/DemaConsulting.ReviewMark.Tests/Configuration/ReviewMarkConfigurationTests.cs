@@ -465,6 +465,316 @@ public sealed class ReviewMarkConfigurationTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that a key a mapping repeats is not an error and that its last occurrence wins, as it always has.
+    /// </summary>
+    [Fact]
+    public void ReviewMarkConfiguration_Parse_RepeatedKey_LastOccurrenceWins()
+    {
+        // Arrange — the top-level key and a nested key are each given twice
+        const string yaml = "needs-review: [\"a/**\"]\nneeds-review: [\"b/**\"]\n" +
+                            "evidence-source:\n  type: none\n  type: url\n  location: https://reviews.example.com/\n";
+
+        // Act
+        var config = ReviewMarkConfiguration.Parse(yaml);
+
+        // Assert — the later occurrence replaced the earlier one
+        Assert.Equal(["b/**"], config.NeedsReviewPatterns);
+        Assert.Equal("url", config.EvidenceSource.Type);
+    }
+
+    /// <summary>
+    ///     Test that an anchor and an alias resolve to the anchored value.
+    /// </summary>
+    [Fact]
+    public void ReviewMarkConfiguration_Parse_AnchorAndAlias_ResolveToAnchoredValue()
+    {
+        // Arrange — the list of needs-review is anchored and reused as the global context
+        const string yaml = "needs-review: &p [\"a/**\"]\ncontext: *p\nevidence-source:\n  type: none\n";
+
+        // Act
+        var config = ReviewMarkConfiguration.Parse(yaml);
+
+        // Assert — both lists hold the anchored value
+        Assert.Equal(["a/**"], config.NeedsReviewPatterns);
+        Assert.Equal(["a/**"], config.GlobalContext);
+    }
+
+    /// <summary>
+    ///     Test that a YAML merge key is an ordinary unknown key and is not expanded.
+    /// </summary>
+    [Fact]
+    public void ReviewMarkConfiguration_Parse_MergeKey_IsNotExpanded()
+    {
+        // Arrange — the review set would be complete only if the merge key were expanded
+        const string yaml = "evidence-source:\n  type: none\nbase: &b\n  title: Merged\n  paths: [\"a/**\"]\n" +
+                            "reviews:\n  - <<: *b\n    id: R1\n";
+
+        // Act & Assert — the merged fields are not there, so the title is missing
+        var ex = Assert.Throws<ArgumentException>(() => ReviewMarkConfiguration.Parse(yaml));
+        Assert.Contains("title", ex.Message);
+    }
+
+    /// <summary>
+    ///     Test that unknown keys are ignored together with their values, at every level.
+    /// </summary>
+    [Fact]
+    public void ReviewMarkConfiguration_Parse_UnknownKeys_AreIgnored()
+    {
+        // Arrange — unknown keys at the top level, in the evidence-source block and in a review set
+        const string yaml = "future: {a: [1, 2], b: !custom x}\nneeds-review: [\"a/**\"]\n" +
+                            "evidence-source:\n  type: none\n  extra: [1]\n" +
+                            "reviews:\n  - id: R1\n    title: T\n    paths: [\"a/**\"]\n    owner: someone\n";
+
+        // Act
+        var config = ReviewMarkConfiguration.Parse(yaml);
+
+        // Assert — the known fields are read
+        Assert.Equal(["a/**"], config.NeedsReviewPatterns);
+        Assert.Equal("none", config.EvidenceSource.Type);
+        Assert.Equal("R1", Assert.Single(config.Reviews).Id);
+    }
+
+    /// <summary>
+    ///     Test that scalar values are kept as the text that was written, whatever their YAML type.
+    /// </summary>
+    [Fact]
+    public void ReviewMarkConfiguration_Parse_ScalarValues_AreKeptAsWritten()
+    {
+        // Arrange — review set ids that YAML could read as a number, a boolean word and an octal-looking number
+        const string yaml = "evidence-source:\n  type: none\nreviews:\n" +
+                            "  - id: 123\n    title: T\n    paths: [\"a/**\"]\n" +
+                            "  - id: yes\n    title: T\n    paths: [\"a/**\"]\n" +
+                            "  - id: 010\n    title: T\n    paths: [\"a/**\"]\n" +
+                            "  - id: 'null'\n    title: T\n    paths: [\"a/**\"]\n";
+
+        // Act
+        var config = ReviewMarkConfiguration.Parse(yaml);
+
+        // Assert — each id is the written text
+        Assert.Equal(["123", "yes", "010", "null"], config.Reviews.Select(r => r.Id).ToArray());
+    }
+
+    /// <summary>
+    ///     Test that a tag of the YAML Core schema is accepted and any other tag is refused at its position.
+    /// </summary>
+    [Fact]
+    public void ReviewMarkConfiguration_Load_Tags_CoreAcceptedOthersRefusedWithPosition()
+    {
+        // Arrange — a Core tag on an id, and a custom tag on the needs-review list
+        var coreFile = PathHelpers.SafePathCombine(_testDirectory, "core.yaml");
+        var customFile = PathHelpers.SafePathCombine(_testDirectory, "custom.yaml");
+        File.WriteAllText(coreFile, "evidence-source:\n  type: none\nreviews:\n  - id: !!str R1\n    title: T\n    paths: [\"a/**\"]\n");
+        File.WriteAllText(customFile, "needs-review: !foo [\"a/**\"]\nevidence-source:\n  type: none\n");
+
+        // Act
+        var core = ReviewMarkConfiguration.Load(coreFile);
+        var custom = ReviewMarkConfiguration.Load(customFile);
+
+        // Assert — the Core tag loads; the custom tag is an error at line 1, column 15
+        Assert.NotNull(core.Configuration);
+        Assert.Null(custom.Configuration);
+        var issue = Assert.Single(custom.Issues);
+        Assert.EndsWith(":1:15", issue.Location);
+        Assert.Equal("at line 1, column 15: Encountered an unresolved tag '!foo'", issue.Description);
+    }
+
+    /// <summary>
+    ///     Test that an alias used as a mapping key, and a collection used as a mapping key, are refused at their
+    ///     position.
+    /// </summary>
+    [Fact]
+    public void ReviewMarkConfiguration_Load_AliasOrCollectionAsKey_ReportsPosition()
+    {
+        // Arrange — an alias key on line 2, and a sequence key on line 1
+        var aliasFile = PathHelpers.SafePathCombine(_testDirectory, "alias.yaml");
+        var collectionFile = PathHelpers.SafePathCombine(_testDirectory, "collection.yaml");
+        File.WriteAllText(aliasFile, "k: &k needs-review\n*k : [\"a/**\"]\nevidence-source:\n  type: none\n");
+        File.WriteAllText(collectionFile, "? [a]\n: 1\nevidence-source:\n  type: none\n");
+
+        // Act
+        var alias = ReviewMarkConfiguration.Load(aliasFile);
+        var collection = ReviewMarkConfiguration.Load(collectionFile);
+
+        // Assert — both fail at the key, one-based
+        Assert.Null(alias.Configuration);
+        var aliasIssue = Assert.Single(alias.Issues);
+        Assert.EndsWith(":2:1", aliasIssue.Location);
+        Assert.Equal("at line 2, column 1: Expected 'Scalar', got 'AnchorAlias'", aliasIssue.Description);
+        Assert.Null(collection.Configuration);
+        var collectionIssue = Assert.Single(collection.Issues);
+        Assert.EndsWith(":1:3", collectionIssue.Location);
+        Assert.Equal("at line 1, column 3: Expected 'Scalar', got 'SequenceStart'", collectionIssue.Description);
+    }
+
+    /// <summary>
+    ///     Test that an alias of an unknown anchor is refused at the position of the alias.
+    /// </summary>
+    [Fact]
+    public void ReviewMarkConfiguration_Load_UnknownAlias_ReportsPosition()
+    {
+        // Arrange — the alias starts at line 1, column 15
+        var configPath = PathHelpers.SafePathCombine(_testDirectory, ".reviewmark.yaml");
+        File.WriteAllText(configPath, "needs-review: *missing\nevidence-source:\n  type: none\n");
+
+        // Act
+        var result = ReviewMarkConfiguration.Load(configPath);
+
+        // Assert
+        Assert.Null(result.Configuration);
+        var issue = Assert.Single(result.Issues);
+        Assert.EndsWith(":1:15", issue.Location);
+        Assert.StartsWith("at line 1, column 15: ", issue.Description);
+    }
+
+    /// <summary>
+    ///     Test that a second YAML document is refused at its position, and that Parse reports it as an
+    ///     <see cref="ArgumentException" />.
+    /// </summary>
+    [Fact]
+    public void ReviewMarkConfiguration_Load_SecondDocument_ReportsPositionOfSecondDocument()
+    {
+        // Arrange — the second document starts on line 4
+        const string yaml = "needs-review: [\"a/**\"]\nevidence-source:\n  type: none\n---\nneeds-review: [\"b/**\"]\n";
+        var configPath = PathHelpers.SafePathCombine(_testDirectory, ".reviewmark.yaml");
+        File.WriteAllText(configPath, yaml);
+
+        // Act
+        var result = ReviewMarkConfiguration.Load(configPath);
+        var ex = Assert.Throws<ArgumentException>(() => ReviewMarkConfiguration.Parse(yaml));
+
+        // Assert — the position is line 4, column 1 in both
+        Assert.Null(result.Configuration);
+        var issue = Assert.Single(result.Issues);
+        Assert.EndsWith(":4:1", issue.Location);
+        Assert.Equal("at line 4, column 1: Expected 'StreamEnd', got 'DocumentStart'", issue.Description);
+        Assert.Contains("line 4, column 1", ex.Message);
+    }
+
+    /// <summary>
+    ///     Test that a value of the wrong shape is reported at the position of the value, one-based.
+    /// </summary>
+    [Fact]
+    public void ReviewMarkConfiguration_Load_ValueOfWrongShape_ReportsPositionOfValue()
+    {
+        // Arrange — a scalar where the list of needs-review is expected, and a mapping where a string is expected
+        var listFile = PathHelpers.SafePathCombine(_testDirectory, "list.yaml");
+        var stringFile = PathHelpers.SafePathCombine(_testDirectory, "string.yaml");
+        File.WriteAllText(listFile, "needs-review: abc\nevidence-source:\n  type: none\n");
+        File.WriteAllText(stringFile, "evidence-source:\n  type: none\nreviews:\n  - id: {a: b}\n");
+
+        // Act
+        var list = ReviewMarkConfiguration.Load(listFile);
+        var text = ReviewMarkConfiguration.Load(stringFile);
+
+        // Assert — both fail at the value
+        Assert.Null(list.Configuration);
+        var listIssue = Assert.Single(list.Issues);
+        Assert.EndsWith(":1:15", listIssue.Location);
+        Assert.Equal("at line 1, column 15: Expected 'SequenceStart', got 'Scalar'", listIssue.Description);
+        Assert.Null(text.Configuration);
+        var textIssue = Assert.Single(text.Issues);
+        Assert.EndsWith(":4:9", textIssue.Location);
+        Assert.Equal("at line 4, column 9: Expected 'Scalar', got 'MappingStart'", textIssue.Description);
+    }
+
+    /// <summary>
+    ///     Test that a syntax error is reported with a one-based line and column.
+    /// </summary>
+    [Fact]
+    public void ReviewMarkConfiguration_Load_SyntaxError_ReportsOneBasedPosition()
+    {
+        // Arrange — a mapping value inside a plain scalar, at line 1, column 16
+        var configPath = PathHelpers.SafePathCombine(_testDirectory, ".reviewmark.yaml");
+        File.WriteAllText(configPath, "needs-review: a: b\n");
+
+        // Act
+        var result = ReviewMarkConfiguration.Load(configPath);
+
+        // Assert
+        Assert.Null(result.Configuration);
+        var issue = Assert.Single(result.Issues);
+        Assert.EndsWith(":1:16", issue.Location);
+        Assert.StartsWith("at line 1, column 16: ", issue.Description);
+    }
+
+    /// <summary>
+    ///     Test that an empty, comment-only, marker-only or null document is empty: Load reports an error issue and
+    ///     Parse throws.
+    /// </summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("# only a comment\n")]
+    [InlineData("---\n")]
+    [InlineData("~\n")]
+    public void ReviewMarkConfiguration_Load_EmptyDocument_ReportsEmptyConfiguration(string yaml)
+    {
+        // Arrange
+        var configPath = PathHelpers.SafePathCombine(_testDirectory, ".reviewmark.yaml");
+        File.WriteAllText(configPath, yaml);
+
+        // Act
+        var result = ReviewMarkConfiguration.Load(configPath);
+        var ex = Assert.Throws<ArgumentException>(() => ReviewMarkConfiguration.Parse(yaml));
+
+        // Assert
+        Assert.Null(result.Configuration);
+        Assert.Contains("is empty or null", Assert.Single(result.Issues).Description);
+        Assert.Contains("empty or invalid", ex.Message);
+    }
+
+    /// <summary>
+    ///     Test that a document nested beyond the fixed limit, and one that is nested far deeper than the stack would
+    ///     bear, are refused with a position and without ending the process.
+    /// </summary>
+    [Fact]
+    public void ReviewMarkConfiguration_Load_NestingBeyondLimit_ReportsPositionWithoutOverflow()
+    {
+        // Arrange — an unknown key nested 70 levels, and one nested 100,000 levels
+        var deepFile = PathHelpers.SafePathCombine(_testDirectory, "deep.yaml");
+        var deeperFile = PathHelpers.SafePathCombine(_testDirectory, "deeper.yaml");
+        File.WriteAllText(deepFile, "extra: " + new string('[', 70) + new string(']', 70) + "\nevidence-source:\n  type: none\n");
+        File.WriteAllText(deeperFile, "extra: " + new string('[', 100_000) + new string(']', 100_000) + "\n");
+
+        // Act
+        var deep = ReviewMarkConfiguration.Load(deepFile);
+        var deeper = ReviewMarkConfiguration.Load(deeperFile);
+
+        // Assert — both fail on line 1 with the reason that names the limit
+        Assert.Null(deep.Configuration);
+        var deepIssue = Assert.Single(deep.Issues);
+        Assert.EndsWith(":1:71", deepIssue.Location);
+        Assert.Contains("maximum nesting depth of 64", deepIssue.Description);
+        Assert.Null(deeper.Configuration);
+        Assert.Contains("maximum nesting depth of 64", Assert.Single(deeper.Issues).Description);
+    }
+
+    /// <summary>
+    ///     Test that aliases that expand to more nodes than the fixed limit are refused with a position.
+    /// </summary>
+    [Fact]
+    public void ReviewMarkConfiguration_Load_AliasExpansionBeyondLimit_ReportsPosition()
+    {
+        // Arrange — six levels of aliases, each repeating the level below nine times
+        var yaml = new System.Text.StringBuilder("evidence-source:\n  type: none\nl0: &l0 [x]\n");
+        for (var level = 1; level <= 6; level++)
+        {
+            yaml.Append($"l{level}: &l{level} [{string.Join(", ", Enumerable.Repeat($"*l{level - 1}", 9))}]\n");
+        }
+
+        var configPath = PathHelpers.SafePathCombine(_testDirectory, ".reviewmark.yaml");
+        File.WriteAllText(configPath, yaml.ToString());
+
+        // Act
+        var result = ReviewMarkConfiguration.Load(configPath);
+
+        // Assert
+        Assert.Null(result.Configuration);
+        var issue = Assert.Single(result.Issues);
+        Assert.StartsWith("at line ", issue.Description);
+        Assert.Contains("expand to more than 100,000 nodes", issue.Description);
+    }
+
+    /// <summary>
     ///     Test that Load returns null configuration with an error issue naming the file and missing field
     ///     when required fields are missing.
     /// </summary>

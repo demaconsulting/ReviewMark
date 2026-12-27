@@ -29,7 +29,7 @@ package ReviewMark {
         part indexing : IndexingSubsystem;
         part selfTest : SelfTestSubsystem;
 
-        part yamlDotNet : YamlDotNet;
+        part sharpYaml : SharpYaml;
         part pdfPig : PdfPig;
         part testResults : DemaConsultingTestResults;
         part fileSystemGlobbing : FileSystemGlobbing;

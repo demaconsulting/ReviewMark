@@ -28,7 +28,7 @@ parts:
       - review-mark/self-test.md
       - review-mark/self-test/validation.md
       - ots.md
-      - ots/yamldotnet.md
+      - ots/sharpyaml.md
       - ots/pdfpig.md
       - ots/dema-consulting-test-results.md
       - ots/microsoft-extensions-file-system-globbing.md

@@ -15,5 +15,5 @@ package ReviewMark_Program {
     }
 
     // Classifies YamlException as an expected error in IsExpectedError.
-    dependency Program to OtsDependencies::YamlDotNet;
+    dependency Program to OtsDependencies::SharpYaml;
 }

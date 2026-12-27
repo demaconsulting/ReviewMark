@@ -192,7 +192,11 @@ reviewmark --lint --definition path/to/definition.yaml
 Lint checks the following:
 
 - **File readability** — the definition file exists and can be read.
-- **YAML syntax** — the file is valid YAML; syntax errors include the filename and line number.
+- **YAML syntax** — the file is valid YAML; syntax errors include the filename, line, and column. The file must hold a
+  single YAML document, must not nest mappings or sequences more than 64 levels deep, must not use aliases that
+  expand to more than 100,000 nodes, and must not use a mapping key that is an alias or a collection, a tag outside the
+  YAML Core schema (such as `!custom`) on a value that ReviewMark reads, or a control character; each of these is
+  reported as an error with its line and column.
 - **`evidence-source` block** — the block is present and has a `type` field (`none`, `url`, or
   `fileshare`); when `type` is `url` or `fileshare`, it must also include a `location` field
   (no `location` field is used with `type: none`).

@@ -26,7 +26,7 @@ Runtime OTS items (shipped with ReviewMark), with integration and usage design:
 - **DemaConsulting.TestResults**
 - **Microsoft.Extensions.FileSystemGlobbing**
 - **PdfPig**
-- **YamlDotNet**
+- **SharpYaml**
 
 OTS tools (never shipped) are shown in the Toolchain of *OTS Dependencies*. Design pages are optional
 for tools; PrintMark, SbomMark, and SysML2Tools are the only tools with one.

@@ -85,7 +85,7 @@ When `Configuration` is non-null, the following instance properties and methods 
 `ReviewMarkConfiguration` is the central unit. It coordinates `GlobMatcher` for file
 enumeration and owns SHA-256 fingerprinting, document generation, and elaboration logic.
 
-1. `Load()` reads the YAML file, deserializes it into internal model types via YamlDotNet,
+1. `Load()` reads the YAML file, loads it into internal model types via SharpYaml,
    and delegates validation to `ValidateEvidenceSource()` and `ValidateReviews()`, which
    accumulate issues into a shared list. A `null` configuration is returned only when
    error-level issues are found.

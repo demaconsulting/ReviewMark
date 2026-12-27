@@ -85,7 +85,7 @@ words:
   - unidirectionality
   - venv
   - Visio
-  - yamldotnet
+  - sharpyaml
   - yamlfix
 
 ignorePaths:

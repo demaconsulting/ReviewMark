@@ -31,7 +31,7 @@ parts:
       - ots/help-cards.md
       - ots/microsoft-extensions-file-system-globbing.md
       - ots/pdfpig.md
-      - ots/yamldotnet.md
+      - ots/sharpyaml.md
       - ots/tools/buildmark.md
       - ots/tools/canvasnet.md
       - ots/tools/fileassert.md

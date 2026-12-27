@@ -700,7 +700,7 @@ public class ProgramTests
             new UnauthorizedAccessException("message"),
             new FormatException("message"),
             new InvalidDataException("message"),
-            new YamlDotNet.Core.YamlException("message"),
+            new SharpYaml.YamlException("message"),
             new System.Text.Json.JsonException("message"),
             new HttpRequestException("message")
         ];
