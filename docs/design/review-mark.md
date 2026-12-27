@@ -166,8 +166,8 @@ API, or graphical interface.
 ReviewMark depends on the following runtime OTS software items (the build, test, and documentation
 tools are not dependencies of the system; they are listed in the Toolchain of *OTS Dependencies*):
 
-- **YamlDotNet**: YAML deserialization used by the Configuration subsystem to parse
-  `.reviewmark.yaml` — see *YamlDotNet Integration Design*
+- **SharpYaml**: YAML parsing used by the Configuration subsystem to read
+  `.reviewmark.yaml` — see *SharpYaml Integration Design*
 - **PdfPig**: PDF document reading used by the Indexing subsystem to extract metadata
   from evidence PDF files — see *PdfPig Integration Design*
 - **DemaConsulting.TestResults**: TRX and JUnit XML test-results serialization used by the

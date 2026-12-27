@@ -23,16 +23,20 @@ using System.Text;
 using System.Text.RegularExpressions;
 using DemaConsulting.ReviewMark.Cli;
 using DemaConsulting.ReviewMark.Indexing;
-using YamlDotNet.Core;
-using YamlDotNet.Serialization;
-using YamlDotNet.Serialization.NamingConventions;
+using SharpYaml;
+using SharpYaml.Events;
+using YamlElement = SharpYaml.Model.YamlElement;
+using YamlMapping = SharpYaml.Model.YamlMapping;
+using YamlSequence = SharpYaml.Model.YamlSequence;
+using YamlValue = SharpYaml.Model.YamlValue;
 
 namespace DemaConsulting.ReviewMark.Configuration;
 
 // ---------------------------------------------------------------------------
 // Internal YAML deserialization models
 // These private classes mirror the raw YAML structure and are not part of the
-// public API. YamlDotNet populates them via property aliases.
+// public API. ReviewMarkYamlReader populates them from the kebab-case YAML key
+// of each property (for example, NeedsReview from needs-review).
 // ---------------------------------------------------------------------------
 
 /// <summary>
@@ -43,19 +47,16 @@ file sealed class ReviewMarkYaml
     /// <summary>
     ///     Gets or sets the list of glob patterns that identify files requiring review.
     /// </summary>
-    [YamlMember(Alias = "needs-review")]
     public List<string>? NeedsReview { get; set; }
 
     /// <summary>
     ///     Gets or sets the evidence-source configuration block.
     /// </summary>
-    [YamlMember(Alias = "evidence-source")]
     public EvidenceSourceYaml? EvidenceSource { get; set; }
 
     /// <summary>
     ///     Gets or sets the list of review set definitions.
     /// </summary>
-    [YamlMember(Alias = "reviews")]
     public List<ReviewSetYaml>? Reviews { get; set; }
 
     /// <summary>
@@ -63,7 +64,6 @@ file sealed class ReviewMarkYaml
     ///     Context files are reference material a reviewer must read; they are not subject to
     ///     coverage enforcement or fingerprint computation.
     /// </summary>
-    [YamlMember(Alias = "context")]
     public List<string>? Context { get; set; }
 }
 
@@ -75,19 +75,16 @@ file sealed class EvidenceSourceYaml
     /// <summary>
     ///     Gets or sets the source type (e.g. <c>url</c> or <c>fileshare</c>).
     /// </summary>
-    [YamlMember(Alias = "type")]
     public string? Type { get; set; }
 
     /// <summary>
     ///     Gets or sets the location URL or path for the evidence source.
     /// </summary>
-    [YamlMember(Alias = "location")]
     public string? Location { get; set; }
 
     /// <summary>
     ///     Gets or sets the optional credentials block.
     /// </summary>
-    [YamlMember(Alias = "credentials")]
     public EvidenceCredentialsYaml? Credentials { get; set; }
 }
 
@@ -100,13 +97,11 @@ file sealed class EvidenceCredentialsYaml
     /// <summary>
     ///     Gets or sets the environment-variable name that holds the username.
     /// </summary>
-    [YamlMember(Alias = "username-env")]
     public string? UsernameEnv { get; set; }
 
     /// <summary>
     ///     Gets or sets the environment-variable name that holds the password.
     /// </summary>
-    [YamlMember(Alias = "password-env")]
     public string? PasswordEnv { get; set; }
 }
 
@@ -118,19 +113,16 @@ file sealed class ReviewSetYaml
     /// <summary>
     ///     Gets or sets the unique identifier for the review set.
     /// </summary>
-    [YamlMember(Alias = "id")]
     public string? Id { get; set; }
 
     /// <summary>
     ///     Gets or sets the human-readable title of the review set.
     /// </summary>
-    [YamlMember(Alias = "title")]
     public string? Title { get; set; }
 
     /// <summary>
     ///     Gets or sets the list of glob patterns that make up this review set.
     /// </summary>
-    [YamlMember(Alias = "paths")]
     public List<string>? Paths { get; set; }
 
     /// <summary>
@@ -138,8 +130,540 @@ file sealed class ReviewSetYaml
     ///     review set.  Context files are reference material a reviewer must read; they are not
     ///     subject to coverage enforcement or fingerprint computation.
     /// </summary>
-    [YamlMember(Alias = "context")]
     public List<string>? Context { get; set; }
+}
+
+// ---------------------------------------------------------------------------
+// File-local YAML reader — loads the YAML text and fills the models above
+// ---------------------------------------------------------------------------
+
+/// <summary>
+///     File-local static reader that loads <c>.reviewmark.yaml</c> text through SharpYaml, with its own
+///     checks first, and fills the raw <see cref="ReviewMarkYaml" /> model from the node tree.
+/// </summary>
+/// <remarks>
+///     <para>
+///         Everything that depends on how SharpYaml loads text is in this class: the fixed limits, the checks
+///         that the node tree does not make for itself, and the reading of the tree. The tree is built only with
+///         <c>YamlSerializer.Deserialize&lt;YamlElement&gt;</c> and explicit options (a nesting limit of
+///         <see cref="MaxNestingDepth" /> levels, because a deeper document would overflow the stack, and an alias
+///         expansion limit of <see cref="MaxAliasExpansion" /> nodes, because of alias bombs). The unbounded model
+///         loader of SharpYaml (<c>YamlStream.Load</c>) is never used, and the text is always parsed as a string.
+///     </para>
+///     <para>
+///         The node tree holds only the first document, and an alias that is used as a mapping key is
+///         indistinguishable from the scalar it copies, so the whole text is first read as parsing events (no tree
+///         is built): that finds a syntax error before the end of the first document, a second document (refused as
+///         soon as it starts, as it always has been), and a mapping key that is an alias
+///         (<c>AnchorAlias</c> is not a <c>NodeEvent</c> in SharpYaml, so it is checked explicitly) or a collection.
+///         The tree is then read by enumeration, in document order: a key that a mapping repeats is not an error,
+///         and the last occurrence wins, as it always has; an unknown key is ignored together with its value; and a
+///         YAML merge key (<c>&lt;&lt;</c>) is an ordinary unknown key. Every failure is a
+///         <see cref="YamlException" /> that carries the zero-based position SharpYaml counts from; the callers
+///         convert it to the one-based line and column of a diagnostic in one place (<see cref="LineOf" /> and
+///         <see cref="ColumnOf" />). The class holds no state and is thread-safe.
+///     </para>
+/// </remarks>
+file static class ReviewMarkYamlReader
+{
+    /// <summary>
+    ///     The fixed nesting limit, in levels of mappings and sequences.
+    /// </summary>
+    private const int MaxNestingDepth = 64;
+
+    /// <summary>
+    ///     The fixed limit on the number of nodes that the aliases of a document may expand to.
+    /// </summary>
+    private const int MaxAliasExpansion = 100_000;
+
+    /// <summary>
+    ///     The tags of the YAML Core schema (<c>!!str</c> and its siblings), the only tags a configuration may carry.
+    /// </summary>
+    private static readonly HashSet<string> CoreTags = new(StringComparer.Ordinal)
+    {
+        "tag:yaml.org,2002:null",
+        "tag:yaml.org,2002:bool",
+        "tag:yaml.org,2002:int",
+        "tag:yaml.org,2002:float",
+        "tag:yaml.org,2002:str",
+        "tag:yaml.org,2002:seq",
+        "tag:yaml.org,2002:map"
+    };
+
+    /// <summary>
+    ///     The tag of an explicit null.
+    /// </summary>
+    private const string NullTag = "tag:yaml.org,2002:null";
+
+    /// <summary>
+    ///     Reads the first document of the text into the raw model.
+    /// </summary>
+    /// <param name="yaml">The YAML text. Must not be null.</param>
+    /// <returns>
+    ///     The raw model, or <c>null</c> for an empty or comment-only text, a document that holds only a marker
+    ///     (<c>---</c>), or a document that is a null scalar.
+    /// </returns>
+    /// <exception cref="YamlException">
+    ///     Thrown when the text is not valid YAML, is nested beyond <see cref="MaxNestingDepth" /> levels, expands
+    ///     aliases beyond <see cref="MaxAliasExpansion" /> nodes, holds more than one document, has a mapping key
+    ///     that is an alias or a collection, carries a tag outside the YAML Core schema, or does not have the
+    ///     shape of the model; the exception carries the position of the problem.
+    /// </exception>
+    public static ReviewMarkYaml? Read(string yaml)
+    {
+        // Read the whole text as events first: this finds what the tree does not check
+        CheckEvents(yaml);
+
+        // Build the tree of the first document with the bounded deserializer
+        var root = LoadDocument(yaml);
+        if (root is null || IsNullNode(root))
+        {
+            return null;
+        }
+
+        return ReadRoot(root);
+    }
+
+    /// <summary>
+    ///     Gets the one-based line that a diagnostic reports for a failure.
+    /// </summary>
+    /// <remarks>
+    ///     SharpYaml counts lines from zero; a diagnostic counts from one. This is the one place where the two
+    ///     are converted.
+    /// </remarks>
+    /// <param name="exception">The failure. Must not be null.</param>
+    /// <returns>The one-based line.</returns>
+    public static int LineOf(YamlException exception) => exception.Start.Line + 1;
+
+    /// <summary>
+    ///     Gets the one-based column that a diagnostic reports for a failure.
+    /// </summary>
+    /// <param name="exception">The failure. Must not be null.</param>
+    /// <returns>The one-based column.</returns>
+    public static int ColumnOf(YamlException exception) => exception.Start.Column + 1;
+
+    /// <summary>
+    ///     Describes a YAML failure for a message shown to the user.
+    /// </summary>
+    /// <remarks>
+    ///     The <see cref="Exception.Message" /> of a SharpYaml failure starts with its own zero-based position,
+    ///     which a diagnostic reports as a one-based line and column of its own, so the message is the
+    ///     <see cref="YamlException.Reason" />. An exception that has no reason is described by its message alone.
+    /// </remarks>
+    /// <param name="exception">The failure. Must not be null.</param>
+    /// <returns>The reason for the failure.</returns>
+    public static string Describe(YamlException exception) =>
+        string.IsNullOrEmpty(exception.Reason) ? exception.Message : exception.Reason;
+
+    /// <summary>
+    ///     Loads the first document of the text as a node tree with the fixed limits.
+    /// </summary>
+    /// <param name="yaml">The YAML text.</param>
+    /// <returns>The root node, or <c>null</c> for an empty or comment-only text.</returns>
+    /// <exception cref="YamlException">Thrown when the text cannot be loaded within the limits.</exception>
+    private static YamlElement? LoadDocument(string yaml)
+    {
+        var options = new YamlSerializerOptions
+        {
+            MaxDepth = MaxNestingDepth,
+            MaxAliasExpansion = MaxAliasExpansion,
+            Schema = YamlSchemaKind.Core
+        };
+
+        try
+        {
+            return YamlSerializer.Deserialize<YamlElement>(yaml, options);
+        }
+        catch (YamlException ex) when (ex.Reason?.Contains("MaxAliasExpansion", StringComparison.Ordinal) == true)
+        {
+            // Say it in the words of ReviewMark, not in the words of the library's option names
+            throw new YamlException(
+                ex.Start,
+                ex.End,
+                $"The aliases of the document expand to more than {MaxAliasExpansion:N0} nodes");
+        }
+    }
+
+    /// <summary>
+    ///     Reads the whole text as parsing events and checks everything that the tree would not.
+    /// </summary>
+    /// <remarks>
+    ///     The checks are made in the order of the text, so the first problem found is the one reported. A second
+    ///     document is refused as soon as it starts, before its content is read, as it always has been, so a
+    ///     syntax error inside a second document is not the problem reported. A node
+    ///     inside a mapping is alternately a key and a value; a key that is an alias or a collection is refused,
+    ///     with the reason that names the event that was found where a scalar was expected.
+    /// </remarks>
+    /// <param name="yaml">The YAML text.</param>
+    /// <exception cref="YamlException">Thrown for the first problem found.</exception>
+    private static void CheckEvents(string yaml)
+    {
+        using var reader = new StringReader(yaml);
+        var parser = Parser.CreateParser(reader, MaxNestingDepth);
+
+        // One entry per open collection: for a mapping, whether its next node is a key; null for a sequence
+        var open = new Stack<bool?>();
+        var documents = 0;
+
+        while (parser.MoveNext())
+        {
+            var current = parser.Current;
+
+            // Only one document is allowed
+            if (current is DocumentStart start && ++documents > 1)
+            {
+                throw new YamlException(start.Start, start.End, "Expected 'StreamEnd', got 'DocumentStart'");
+            }
+
+            // The end of a collection closes it
+            if (current is MappingEnd or SequenceEnd)
+            {
+                open.Pop();
+                continue;
+            }
+
+            // Every other event of interest is a node: an alias, a scalar, or the start of a collection
+            if (current is not (NodeEvent or AnchorAlias))
+            {
+                continue;
+            }
+
+            // A node inside a mapping is alternately a key and a value; a key must be a scalar
+            if (open.Count > 0 && open.Peek() is { } nextIsKey)
+            {
+                open.Pop();
+                open.Push(!nextIsKey);
+                if (nextIsKey && current is not Scalar)
+                {
+                    throw new YamlException(current.Start, current.End, $"Expected 'Scalar', got '{current.GetType().Name}'");
+                }
+            }
+
+            // A collection holds the nodes that follow it until its end
+            if (current is MappingStart)
+            {
+                open.Push(true);
+            }
+            else if (current is SequenceStart)
+            {
+                open.Push(null);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Reads the root node of the document into the raw model.
+    /// </summary>
+    /// <param name="root">The root node, which is not null.</param>
+    /// <returns>The raw model.</returns>
+    private static ReviewMarkYaml ReadRoot(YamlElement root)
+    {
+        var raw = new ReviewMarkYaml();
+
+        // Every occurrence of a key is read, so a repeated key is not an error and the last one wins
+        foreach (var (key, value) in EntriesOf(root))
+        {
+            switch (key)
+            {
+                case "needs-review":
+                    raw.NeedsReview = ReadStringList(value);
+                    break;
+                case "evidence-source":
+                    raw.EvidenceSource = ReadEvidenceSource(value);
+                    break;
+                case "reviews":
+                    raw.Reviews = ReadReviewSets(value);
+                    break;
+                case "context":
+                    raw.Context = ReadStringList(value);
+                    break;
+            }
+        }
+
+        return raw;
+    }
+
+    /// <summary>
+    ///     Reads the <c>evidence-source</c> block.
+    /// </summary>
+    /// <param name="node">The node of the block.</param>
+    /// <returns>The block, or <c>null</c> when the node is a null scalar.</returns>
+    private static EvidenceSourceYaml? ReadEvidenceSource(YamlElement node)
+    {
+        if (IsNullNode(node))
+        {
+            return null;
+        }
+
+        var source = new EvidenceSourceYaml();
+        foreach (var (key, value) in EntriesOf(node))
+        {
+            switch (key)
+            {
+                case "type":
+                    source.Type = ReadString(value);
+                    break;
+                case "location":
+                    source.Location = ReadString(value);
+                    break;
+                case "credentials":
+                    source.Credentials = ReadCredentials(value);
+                    break;
+            }
+        }
+
+        return source;
+    }
+
+    /// <summary>
+    ///     Reads the <c>credentials</c> block.
+    /// </summary>
+    /// <param name="node">The node of the block.</param>
+    /// <returns>The block, or <c>null</c> when the node is a null scalar.</returns>
+    private static EvidenceCredentialsYaml? ReadCredentials(YamlElement node)
+    {
+        if (IsNullNode(node))
+        {
+            return null;
+        }
+
+        var credentials = new EvidenceCredentialsYaml();
+        foreach (var (key, value) in EntriesOf(node))
+        {
+            switch (key)
+            {
+                case "username-env":
+                    credentials.UsernameEnv = ReadString(value);
+                    break;
+                case "password-env":
+                    credentials.PasswordEnv = ReadString(value);
+                    break;
+            }
+        }
+
+        return credentials;
+    }
+
+    /// <summary>
+    ///     Reads the <c>reviews</c> list.
+    /// </summary>
+    /// <param name="node">The node of the list.</param>
+    /// <returns>The review sets, or <c>null</c> when the node is a null scalar.</returns>
+    private static List<ReviewSetYaml>? ReadReviewSets(YamlElement node)
+    {
+        if (IsNullNode(node))
+        {
+            return null;
+        }
+
+        var sets = new List<ReviewSetYaml>();
+        foreach (var item in SequenceOf(node))
+        {
+            // A null entry of the list is kept as null, as it always has been
+            sets.Add(ReadReviewSet(item)!);
+        }
+
+        return sets;
+    }
+
+    /// <summary>
+    ///     Reads one entry of the <c>reviews</c> list.
+    /// </summary>
+    /// <param name="node">The node of the entry.</param>
+    /// <returns>The review set, or <c>null</c> when the node is a null scalar.</returns>
+    private static ReviewSetYaml? ReadReviewSet(YamlElement node)
+    {
+        if (IsNullNode(node))
+        {
+            return null;
+        }
+
+        var set = new ReviewSetYaml();
+        foreach (var (key, value) in EntriesOf(node))
+        {
+            switch (key)
+            {
+                case "id":
+                    set.Id = ReadString(value);
+                    break;
+                case "title":
+                    set.Title = ReadString(value);
+                    break;
+                case "paths":
+                    set.Paths = ReadStringList(value);
+                    break;
+                case "context":
+                    set.Context = ReadStringList(value);
+                    break;
+            }
+        }
+
+        return set;
+    }
+
+    /// <summary>
+    ///     Reads a list of strings.
+    /// </summary>
+    /// <param name="node">The node of the list.</param>
+    /// <returns>The strings (an entry that is a null scalar is <c>null</c>), or <c>null</c> for a null scalar.</returns>
+    private static List<string>? ReadStringList(YamlElement node)
+    {
+        if (IsNullNode(node))
+        {
+            return null;
+        }
+
+        var items = new List<string>();
+        foreach (var item in SequenceOf(node))
+        {
+            items.Add(ReadString(item)!);
+        }
+
+        return items;
+    }
+
+    /// <summary>
+    ///     Reads a string.
+    /// </summary>
+    /// <remarks>
+    ///     The text of a scalar is taken exactly as it was written, whatever its style or type: <c>123</c>,
+    ///     <c>true</c>, and <c>yes</c> are the strings of those characters, and a quoted <c>'null'</c> is a string.
+    /// </remarks>
+    /// <param name="node">The node of the string.</param>
+    /// <returns>The text, or <c>null</c> for a null scalar.</returns>
+    private static string? ReadString(YamlElement node)
+    {
+        if (IsNullNode(node))
+        {
+            return null;
+        }
+
+        return node is YamlValue scalar
+            ? scalar.Scalar.Value ?? string.Empty
+            : throw Expected("Scalar", node);
+    }
+
+    /// <summary>
+    ///     Checks the tag of a node that is read, and tells whether the node is a null scalar.
+    /// </summary>
+    /// <param name="node">The node.</param>
+    /// <returns><c>true</c> when the node is a null scalar.</returns>
+    /// <exception cref="YamlException">Thrown when the node carries a tag outside the YAML Core schema.</exception>
+    private static bool IsNullNode(YamlElement node)
+    {
+        var tag = TagOf(node);
+        if (!string.IsNullOrEmpty(tag) && !CoreTags.Contains(tag))
+        {
+            throw new YamlException(StartOf(node), StartOf(node), $"Encountered an unresolved tag '{tag}'");
+        }
+
+        return IsNull(node);
+    }
+
+    /// <summary>
+    ///     Tells whether a node is a null scalar: an empty value, <c>~</c>, or <c>null</c> (in any of the three
+    ///     spellings of the Core schema) written plain, or any scalar tagged as null.
+    /// </summary>
+    /// <param name="node">The node.</param>
+    /// <returns><c>true</c> when the node is a null scalar.</returns>
+    private static bool IsNull(YamlElement node)
+    {
+        if (node is not YamlValue scalar)
+        {
+            return false;
+        }
+
+        if (scalar.Scalar.Tag == NullTag)
+        {
+            return true;
+        }
+
+        return scalar.Scalar.Style == ScalarStyle.Plain
+               && string.IsNullOrEmpty(scalar.Scalar.Tag)
+               && scalar.Scalar.Value is null or "" or "~" or "null" or "Null" or "NULL";
+    }
+
+    /// <summary>
+    ///     Gets the tag of a node.
+    /// </summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The tag, or <c>null</c> or empty when the node has none.</returns>
+    private static string? TagOf(YamlElement node) =>
+        node switch
+        {
+            YamlValue value => value.Scalar.Tag,
+            YamlMapping mapping => mapping.MappingStart.Tag,
+            YamlSequence sequence => sequence.SequenceStart.Tag,
+            _ => null
+        };
+
+    /// <summary>
+    ///     Gets the keys and values of a mapping, in document order, with each key as its text.
+    /// </summary>
+    /// <remarks>
+    ///     SharpYaml's annotations allow a mapping to hold a null value, but loading the text never produces one:
+    ///     a key with no value has an empty scalar as its value. A mapping that repeats a key throws for every
+    ///     keyed lookup, so mappings are read by enumeration only. Every key is a scalar, because
+    ///     <see cref="CheckEvents" /> refuses any other.
+    /// </remarks>
+    /// <param name="node">The node, which must be a mapping.</param>
+    /// <returns>The key text and the value node of each entry.</returns>
+    /// <exception cref="YamlException">Thrown when the node is not a mapping.</exception>
+    private static IEnumerable<(string Key, YamlElement Value)> EntriesOf(YamlElement node)
+    {
+        if (node is not YamlMapping mapping)
+        {
+            throw Expected("MappingStart", node);
+        }
+
+        return mapping.Select(entry => (
+            entry.Key is YamlValue key ? key.Scalar.Value ?? string.Empty : throw Expected("Scalar", entry.Key),
+            entry.Value!));
+    }
+
+    /// <summary>
+    ///     Gets the entries of a sequence.
+    /// </summary>
+    /// <param name="node">The node, which must be a sequence.</param>
+    /// <returns>The entries.</returns>
+    /// <exception cref="YamlException">Thrown when the node is not a sequence.</exception>
+    private static YamlSequence SequenceOf(YamlElement node) =>
+        node as YamlSequence ?? throw Expected("SequenceStart", node);
+
+    /// <summary>
+    ///     Creates the failure for a node of the wrong kind.
+    /// </summary>
+    /// <param name="expected">The name of the event that was expected.</param>
+    /// <param name="node">The node that was found.</param>
+    /// <returns>The failure, positioned at the node.</returns>
+    private static YamlException Expected(string expected, YamlElement node)
+    {
+        var found = node switch
+        {
+            YamlMapping => "MappingStart",
+            YamlSequence => "SequenceStart",
+            _ => "Scalar"
+        };
+
+        return new YamlException(StartOf(node), StartOf(node), $"Expected '{expected}', got '{found}'");
+    }
+
+    /// <summary>
+    ///     Gets the position where a node starts, as SharpYaml counts it (from zero).
+    /// </summary>
+    /// <remarks>
+    ///     A node that an alias produced keeps the position of the anchor it copies.
+    /// </remarks>
+    /// <param name="node">The node.</param>
+    /// <returns>The start mark; the default mark for a node of an unknown kind.</returns>
+    private static Mark StartOf(YamlElement node) =>
+        node switch
+        {
+            YamlValue value => value.Scalar.Start,
+            YamlMapping mapping => mapping.MappingStart.Start,
+            YamlSequence sequence => sequence.SequenceStart.Start,
+            _ => default
+        };
 }
 
 // ---------------------------------------------------------------------------
@@ -185,33 +709,32 @@ file static class ReviewMarkConfigurationHelpers
     /// </exception>
     public static ReviewMarkYaml DeserializeRaw(string yaml, string? filePath)
     {
-        var deserializer = new DeserializerBuilder()
-            .WithNamingConvention(NullNamingConvention.Instance)
-            .IgnoreUnmatchedProperties()
-            .Build();
-
         try
         {
             if (filePath != null)
             {
-                return deserializer.Deserialize<ReviewMarkYaml>(yaml)
+                return ReviewMarkYamlReader.Read(yaml)
                        ?? throw new InvalidOperationException(
                            $"Configuration file '{filePath}' is empty or null.");
             }
 
-            return deserializer.Deserialize<ReviewMarkYaml>(yaml)
+            return ReviewMarkYamlReader.Read(yaml)
                    ?? throw new ArgumentException("YAML content is empty or invalid.", nameof(yaml));
         }
         catch (YamlException ex)
         {
+            var line = ReviewMarkYamlReader.LineOf(ex);
+            var column = ReviewMarkYamlReader.ColumnOf(ex);
+            var reason = ReviewMarkYamlReader.Describe(ex);
             if (filePath != null)
             {
                 throw new InvalidOperationException(
-                    $"Failed to parse '{filePath}' at line {ex.Start.Line}, column {ex.Start.Column}: {ex.Message}",
+                    $"Failed to parse '{filePath}' at line {line}, column {column}: {reason}",
                     ex);
             }
 
-            throw new ArgumentException($"Invalid YAML content: {ex.Message}", nameof(yaml), ex);
+            throw new ArgumentException(
+                $"Invalid YAML content: {reason} (line {line}, column {column})", nameof(yaml), ex);
         }
     }
 
@@ -956,9 +1479,10 @@ internal sealed class ReviewMarkConfiguration
         catch (InvalidOperationException ex) when (ex.InnerException is YamlException yamlEx)
         {
             issues.Add(new LintIssue(
-                $"{filePath}:{yamlEx.Start.Line}:{yamlEx.Start.Column}",
+                $"{filePath}:{ReviewMarkYamlReader.LineOf(yamlEx)}:{ReviewMarkYamlReader.ColumnOf(yamlEx)}",
                 LintSeverity.Error,
-                $"at line {yamlEx.Start.Line}, column {yamlEx.Start.Column}: {yamlEx.Message}"));
+                $"at line {ReviewMarkYamlReader.LineOf(yamlEx)}, column {ReviewMarkYamlReader.ColumnOf(yamlEx)}: " +
+                ReviewMarkYamlReader.Describe(yamlEx)));
             return new ReviewMarkLoadResult(null, issues);
         }
         catch (InvalidOperationException ex)

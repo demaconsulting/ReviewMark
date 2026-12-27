@@ -35,7 +35,7 @@ Runtime OTS items (shipped with ReviewMark):
 - **DemaConsulting.TestResults**
 - **Microsoft.Extensions.FileSystemGlobbing**
 - **PdfPig**
-- **YamlDotNet**
+- **SharpYaml**
 
 OTS tools (build, test, documentation, and compliance tooling that never ships):
 
@@ -95,7 +95,7 @@ docs/verification/ots/):
 ├── DemaConsulting.TestResults
 ├── Microsoft.Extensions.FileSystemGlobbing
 ├── PdfPig
-└── YamlDotNet
+└── SharpYaml
 
 OTS Tools (Toolchain; qualification evidence in docs/verification/ots/tools/):
 ├── BuildMark

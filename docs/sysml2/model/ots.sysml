@@ -3,13 +3,14 @@ package OtsDependencies {
 
     doc /* Off-the-shelf (OTS) dependencies used by ReviewMark. */
 
-    part def YamlDotNet {
-        doc /* OTS: YamlDotNet. */
+    part def SharpYaml {
+        doc /* OTS: SharpYaml. */
 
         metadata info : SoftwareInfo {
-            designFiles = ("docs/design/ots/yamldotnet.md");
-            verificationFiles = ("docs/verification/ots/yamldotnet.md");
-            requirementFiles = ("docs/reqstream/ots/yamldotnet.yaml");
+            testFiles = ("test/OtsSoftwareTests/SharpYamlTests.cs");
+            designFiles = ("docs/design/ots/sharpyaml.md");
+            verificationFiles = ("docs/verification/ots/sharpyaml.md");
+            requirementFiles = ("docs/reqstream/ots/sharpyaml.yaml");
         }
     }
 

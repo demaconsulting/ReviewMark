@@ -87,8 +87,11 @@ than an empty set, preserving backward compatibility.
   only when no error-level issues were found
 
 Reads the YAML file, then calls `ReviewMarkConfigurationHelpers.DeserializeRaw()` which
-deserializes via YamlDotNet with `NullNamingConvention` and `IgnoreUnmatchedProperties`,
-relying on `[YamlMember(Alias = "...")]` attributes for all key mappings. Validation is
+reads the text through `ReviewMarkYamlReader` (SharpYaml): the whole text as parsing events
+with a nesting limit, then the node tree of the first document with explicit nesting and alias
+limits, filled into the raw model by key name. A repeated key is not an error (the last
+occurrence wins), an unknown key is ignored, and a YAML failure becomes an error issue at a
+one-based line and column. Validation is
 delegated to `ValidateEvidenceSource()` and `ValidateReviews()`, which accumulate issues
 into a shared list. Both parsing and linting are performed in a single file read.
 
@@ -239,7 +242,7 @@ Lint errors (duplicate IDs, missing fields, invalid evidence-source type) are su
   review-set glob patterns into sorted file lists
 - **`ReviewIndex`** (Indexing subsystem) — accepted as a parameter in
   `PublishReviewReport()`; no static import dependency (passed in by the caller)
-- **`YamlDotNet`** (OTS) — used by `Load()` to deserialize the `.reviewmark.yaml` file
+- **`SharpYaml`** (OTS) — used by `Load()` to read the `.reviewmark.yaml` file
   into the internal model types
 
 #### Callers

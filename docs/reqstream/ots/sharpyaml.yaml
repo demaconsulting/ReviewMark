@@ -1,0 +1,93 @@
+---
+# SharpYaml OTS requirements
+#
+# Requirements for the SharpYaml functionality ReviewMark relies on to read .reviewmark.yaml: the node tree and the
+# parsing events with their positions, the failures it raises for malformed text, and the nesting and alias limits that
+# make an untrusted file safe to read. SharpYaml ships as a runtime dependency with an exact version pin; the pin tests
+# in test/OtsSoftwareTests/SharpYamlTests.cs (net10.0 and net11.0) record the behavior ReviewMark depends on, so a
+# library upgrade fails them first.
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: SharpYaml Requirements
+        requirements:
+          - id: ReviewMark-OTS-SharpYaml-NodeModel
+            title: >-
+              SharpYaml shall deserialize the first document of a YAML text into a node tree of scalars, sequences, and
+              mappings that exposes the text, style, and tag of each node and its zero-based start position, shall
+              resolve anchors and aliases, shall read a key with no value as an empty plain scalar and a merge key as an
+              ordinary key, and shall load a mapping that repeats a key with its entries in document order.
+            justification: |
+              ReviewMark reads its configuration from a .reviewmark.yaml file. The node tree is the path from raw YAML
+              text to the configuration model, removing the need for a hand-written YAML parser. Every value must stay
+              the text that the author wrote (an identifier such as `123` or `yes` is a string), and the lenient
+              places (a repeated key, whose mapping throws on every keyed lookup, and a merge key) are pinned because
+              ReviewMark reads each mapping by enumeration and must keep its own rules for them.
+            tags: [ots]
+            tests:
+              - SharpYaml_Assembly_IsTheReviewedVersion
+              - SharpYaml_Deserialize_NodeTree_HasScalarSequenceMappingAndZeroBasedMarks
+              - SharpYaml_Deserialize_ScalarText_IsKeptAsWritten
+              - SharpYaml_Deserialize_KeyWithNoValue_IsEmptyPlainScalar
+              - SharpYaml_Deserialize_CustomTag_IsAcceptedAndExposedOnTheNode
+              - SharpYaml_Deserialize_MergeKey_IsAnOrdinaryKey
+              - SharpYaml_Deserialize_Alias_IsCopyThatKeepsPositionOfAnchor
+              - SharpYaml_YamlMapping_DuplicateKey_LoadsButLookupThrowsArgumentException
+              - ReviewMarkConfiguration_Parse_ValidYaml_ReturnsConfiguration
+              - ReviewMarkConfiguration_Parse_NeedsReviewPatterns_ParsedCorrectly
+              - ReviewMarkConfiguration_Parse_EvidenceSource_ParsedCorrectly
+              - ReviewMarkConfiguration_Parse_Reviews_ParsedCorrectly
+              - ReviewMarkConfiguration_Parse_NoneEvidenceSource_ParsedCorrectly
+              - ReviewMarkConfiguration_Parse_RepeatedKey_LastOccurrenceWins
+              - ReviewMarkConfiguration_Parse_AnchorAndAlias_ResolveToAnchoredValue
+              - ReviewMarkConfiguration_Parse_MergeKey_IsNotExpanded
+              - ReviewMarkConfiguration_Parse_UnknownKeys_AreIgnored
+              - ReviewMarkConfiguration_Parse_ScalarValues_AreKeptAsWritten
+
+          - id: ReviewMark-OTS-SharpYaml-Events
+            title: >-
+              SharpYaml shall parse YAML text to parsing events that expose the zero-based start position of each
+              event, every document of the stream, and every alias with its name, and shall report malformed text, an
+              alias of an unknown anchor, or a character outside the YAML character set as a YamlException with a
+              reason and a position.
+            justification: |
+              ReviewMark must report a descriptive, positioned error when the configuration file is malformed, and
+              must see the constructs that the node tree hides (a second document, an alias used as a mapping key, a
+              malformed later document). The YamlException is caught at the Configuration subsystem boundary and
+              converted to a user-visible error with a one-based line and column, preventing silent misconfiguration.
+            tags: [ots]
+            tests:
+              - SharpYaml_Deserialize_MalformedSecondDocument_IsIgnored
+              - SharpYaml_Deserialize_UnknownAlias_ThrowsYamlException
+              - SharpYaml_Parser_Aliases_AreAnchorAliasEventsAndNotNodeEvents
+              - SharpYaml_Parser_DocumentsAndSyntaxErrors_Reported
+              - SharpYaml_Parser_ControlCharacter_ThrowsYamlException
+              - ReviewMarkConfiguration_Load_InvalidYaml_ReturnsNullConfigWithErrorIssue
+              - ReviewMarkConfiguration_Load_SyntaxError_ReportsOneBasedPosition
+              - ReviewMarkConfiguration_Load_UnknownAlias_ReportsPosition
+              - ReviewMarkConfiguration_Load_SecondDocument_ReportsPositionOfSecondDocument
+              - ReviewMarkConfiguration_Load_MalformedSecondDocument_ReportsSecondDocumentNotSyntaxError
+              - ReviewMarkConfiguration_Load_AliasOrCollectionAsKey_ReportsPosition
+              - ReviewMarkConfiguration_Load_Tags_CoreAcceptedOthersRefusedWithPosition
+              - ReviewMarkConfiguration_Load_ValueOfWrongShape_ReportsPositionOfValue
+              - ReviewMarkConfiguration_Load_EmptyDocument_ReportsEmptyConfiguration
+
+          - id: ReviewMark-OTS-SharpYaml-Limits
+            title: >-
+              SharpYaml shall refuse, with a YamlException and without exhausting the stack or memory, a text nested
+              beyond the configured depth limit, both when parsing events and when deserializing, and a document whose
+              aliases expand to more nodes than the configured limit.
+            justification: |
+              A text nested a hundred thousand levels deep overflows the stack of the process, which ends it and
+              cannot be caught, and an alias bomb of a few hundred bytes expands to more than half a million nodes.
+              ReviewMark reads a definition file that it does not control, so both must be refused by the library as
+              an ordinary error. The limits are passed explicitly, never taken from the defaults of the library.
+            tags: [ots]
+            tests:
+              - SharpYaml_Deserialize_AliasFanOut_IsBoundedByMaxAliasExpansion
+              - SharpYaml_Deserialize_NestingBeyondSixtyFour_ThrowsYamlException
+              - SharpYaml_Deserialize_NestingOneHundredThousand_FailsWithoutStackOverflow
+              - SharpYaml_Parser_NestingBeyondSixtyFour_ThrowsYamlException
+              - SharpYaml_Parser_NestingOneHundredThousand_FailsWithoutStackOverflow
+              - ReviewMarkConfiguration_Load_NestingBeyondLimit_ReportsPositionWithoutOverflow
+              - ReviewMarkConfiguration_Load_AliasExpansionBeyondLimit_ReportsPosition

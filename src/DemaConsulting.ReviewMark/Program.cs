@@ -24,7 +24,7 @@ using DemaConsulting.ReviewMark.Cli;
 using DemaConsulting.ReviewMark.Configuration;
 using DemaConsulting.ReviewMark.Indexing;
 using DemaConsulting.ReviewMark.SelfTest;
-using YamlDotNet.Core;
+using SharpYaml;
 
 namespace DemaConsulting.ReviewMark;
 
