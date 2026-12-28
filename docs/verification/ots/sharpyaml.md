@@ -37,9 +37,8 @@ document order while a keyed lookup of it throws. This scenario is tested by `Sh
 `ReviewMarkConfiguration_Parse_NeedsReviewPatterns_ParsedCorrectly`,
 `ReviewMarkConfiguration_Parse_EvidenceSource_ParsedCorrectly`, `ReviewMarkConfiguration_Parse_Reviews_ParsedCorrectly`,
 `ReviewMarkConfiguration_Parse_NoneEvidenceSource_ParsedCorrectly`,
-`ReviewMarkConfiguration_Parse_RepeatedKey_LastOccurrenceWins`,
 `ReviewMarkConfiguration_Parse_AnchorAndAlias_ResolveToAnchoredValue`,
-`ReviewMarkConfiguration_Parse_MergeKey_IsNotExpanded`, `ReviewMarkConfiguration_Parse_UnknownKeys_AreIgnored`, and
+`ReviewMarkConfiguration_Parse_UnknownKeys_AreIgnored`, and
 `ReviewMarkConfiguration_Parse_ScalarValues_AreKeptAsWritten`.
 
 **SharpYamlEvents**: The parser exposes every document of a stream with its position, and every alias as an
@@ -47,7 +46,9 @@ document order while a keyed lookup of it throws. This scenario is tested by `Sh
 and an alias used as a key. Malformed text, an alias of an unknown anchor, and a control character fail with a
 `YamlException` that carries a reason and a zero-based position, and ReviewMark turns that failure into a deterministic
 configuration issue at a one-based line and column instead of accepting invalid input. The deserializer reads only the
-first document, so a malformed later document is not seen by it. This scenario is tested by
+first document, so a malformed later document is not seen by it. The events carry the text of every key, so ReviewMark
+refuses, at its position, a key that its mapping already holds and the merge key `<<`, neither of which the tree
+reports. This scenario is tested by
 `SharpYaml_Deserialize_MalformedSecondDocument_IsIgnored`, `SharpYaml_Deserialize_UnknownAlias_ThrowsYamlException`,
 `SharpYaml_Parser_Aliases_AreAnchorAliasEventsAndNotNodeEvents`, `SharpYaml_Parser_DocumentsAndSyntaxErrors_Reported`,
 `SharpYaml_Parser_ControlCharacter_ThrowsYamlException`,
@@ -57,6 +58,8 @@ first document, so a malformed later document is not seen by it. This scenario i
 `ReviewMarkConfiguration_Load_SecondDocument_ReportsPositionOfSecondDocument`,
 `ReviewMarkConfiguration_Load_MalformedSecondDocument_ReportsSecondDocumentNotSyntaxError`,
 `ReviewMarkConfiguration_Load_AliasOrCollectionAsKey_ReportsPosition`,
+`ReviewMarkConfiguration_Load_RepeatedKey_ReportsPositionOfSecondOccurrence`,
+`ReviewMarkConfiguration_Load_MergeKey_ReportsPosition`,
 `ReviewMarkConfiguration_Load_Tags_CoreAcceptedOthersRefusedWithPosition`,
 `ReviewMarkConfiguration_Load_ValueOfWrongShape_ReportsPositionOfValue`, and
 `ReviewMarkConfiguration_Load_EmptyDocument_ReportsEmptyConfiguration`.
@@ -91,9 +94,7 @@ modest (one level past the limit) except where the stack overflow is the point. 
     - `ReviewMarkConfiguration_Parse_EvidenceSource_ParsedCorrectly`
     - `ReviewMarkConfiguration_Parse_Reviews_ParsedCorrectly`
     - `ReviewMarkConfiguration_Parse_NoneEvidenceSource_ParsedCorrectly`
-    - `ReviewMarkConfiguration_Parse_RepeatedKey_LastOccurrenceWins`
     - `ReviewMarkConfiguration_Parse_AnchorAndAlias_ResolveToAnchoredValue`
-    - `ReviewMarkConfiguration_Parse_MergeKey_IsNotExpanded`
     - `ReviewMarkConfiguration_Parse_UnknownKeys_AreIgnored`
     - `ReviewMarkConfiguration_Parse_ScalarValues_AreKeptAsWritten`
 - **ReviewMark-OTS-SharpYaml-Events**: SharpYaml shall parse YAML text to parsing events with positions, and shall
@@ -110,6 +111,8 @@ modest (one level past the limit) except where the stack overflow is the point. 
     - `ReviewMarkConfiguration_Load_SecondDocument_ReportsPositionOfSecondDocument`
     - `ReviewMarkConfiguration_Load_MalformedSecondDocument_ReportsSecondDocumentNotSyntaxError`
     - `ReviewMarkConfiguration_Load_AliasOrCollectionAsKey_ReportsPosition`
+    - `ReviewMarkConfiguration_Load_RepeatedKey_ReportsPositionOfSecondOccurrence`
+    - `ReviewMarkConfiguration_Load_MergeKey_ReportsPosition`
     - `ReviewMarkConfiguration_Load_Tags_CoreAcceptedOthersRefusedWithPosition`
     - `ReviewMarkConfiguration_Load_ValueOfWrongShape_ReportsPositionOfValue`
     - `ReviewMarkConfiguration_Load_EmptyDocument_ReportsEmptyConfiguration`

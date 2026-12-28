@@ -89,8 +89,8 @@ than an empty set, preserving backward compatibility.
 Reads the YAML file, then calls `ReviewMarkConfigurationHelpers.DeserializeRaw()` which
 reads the text through `ReviewMarkYamlReader` (SharpYaml): the whole text as parsing events
 with a nesting limit, then the node tree of the first document with explicit nesting and alias
-limits, filled into the raw model by key name. A repeated key is not an error (the last
-occurrence wins), an unknown key is ignored, and a YAML failure becomes an error issue at a
+limits, filled into the raw model by key name. A repeated key and the YAML merge key (`<<`)
+are errors, an unknown key is ignored, and a YAML failure becomes an error issue at a
 one-based line and column. Validation is
 delegated to `ValidateEvidenceSource()` and `ValidateReviews()`, which accumulate issues
 into a shared list. Both parsing and linting are performed in a single file read.

@@ -22,7 +22,7 @@ sections:
               text to the configuration model, removing the need for a hand-written YAML parser. Every value must stay
               the text that the author wrote (an identifier such as `123` or `yes` is a string), and the lenient
               places (a repeated key, whose mapping throws on every keyed lookup, and a merge key) are pinned because
-              ReviewMark reads each mapping by enumeration and must keep its own rules for them.
+              ReviewMark reads each mapping by enumeration and refuses both of them itself, on the parsing events.
             tags: [ots]
             tests:
               - SharpYaml_Assembly_IsTheReviewedVersion
@@ -38,9 +38,7 @@ sections:
               - ReviewMarkConfiguration_Parse_EvidenceSource_ParsedCorrectly
               - ReviewMarkConfiguration_Parse_Reviews_ParsedCorrectly
               - ReviewMarkConfiguration_Parse_NoneEvidenceSource_ParsedCorrectly
-              - ReviewMarkConfiguration_Parse_RepeatedKey_LastOccurrenceWins
               - ReviewMarkConfiguration_Parse_AnchorAndAlias_ResolveToAnchoredValue
-              - ReviewMarkConfiguration_Parse_MergeKey_IsNotExpanded
               - ReviewMarkConfiguration_Parse_UnknownKeys_AreIgnored
               - ReviewMarkConfiguration_Parse_ScalarValues_AreKeptAsWritten
 
@@ -68,6 +66,8 @@ sections:
               - ReviewMarkConfiguration_Load_SecondDocument_ReportsPositionOfSecondDocument
               - ReviewMarkConfiguration_Load_MalformedSecondDocument_ReportsSecondDocumentNotSyntaxError
               - ReviewMarkConfiguration_Load_AliasOrCollectionAsKey_ReportsPosition
+              - ReviewMarkConfiguration_Load_RepeatedKey_ReportsPositionOfSecondOccurrence
+              - ReviewMarkConfiguration_Load_MergeKey_ReportsPosition
               - ReviewMarkConfiguration_Load_Tags_CoreAcceptedOthersRefusedWithPosition
               - ReviewMarkConfiguration_Load_ValueOfWrongShape_ReportsPositionOfValue
               - ReviewMarkConfiguration_Load_EmptyDocument_ReportsEmptyConfiguration
