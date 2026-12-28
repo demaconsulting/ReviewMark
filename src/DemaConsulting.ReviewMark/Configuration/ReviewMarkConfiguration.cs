@@ -158,7 +158,9 @@ file sealed class ReviewSetYaml
 ///         (<c>AnchorAlias</c> is not a <c>NodeEvent</c> in SharpYaml, so it is checked explicitly) or a collection,
 ///         a key that a mapping repeats, and a YAML merge key (<c>&lt;&lt;</c>), which YAML 1.2 does not define.
 ///         The tree is then read by enumeration, in document order, and an unknown key is ignored together with
-///         its value. Every failure is a
+///         its value. The tag of each key and of each value that is read must be in the YAML Core schema and fit
+///         the node (see <see cref="CheckTag" />), so a tag never converts a value; the value under an unknown key
+///         is not read, tag included. Every failure is a
 ///         <see cref="YamlException" /> that carries the zero-based position SharpYaml counts from; the callers
 ///         convert it to the one-based line and column of a diagnostic in one place (<see cref="LineOf" /> and
 ///         <see cref="ColumnOf" />). The class holds no state and is thread-safe.
@@ -212,7 +214,8 @@ file static class ReviewMarkYamlReader
     ///     Thrown when the text is not valid YAML, is nested beyond <see cref="MaxNestingDepth" /> levels, expands
     ///     aliases beyond <see cref="MaxAliasExpansion" /> nodes, holds more than one document, has a mapping key
     ///     that is an alias or a collection, repeats a key within a mapping, uses the merge key <c>&lt;&lt;</c>,
-    ///     carries a tag outside the YAML Core schema, or does not have the shape of the model; the exception
+    ///     carries a tag outside the YAML Core schema or a Core tag that does not match its node (<c>!!int abc</c>),
+    ///     or does not have the shape of the model; the exception
     ///     carries the position of the problem.
     /// </exception>
     public static ReviewMarkYaml? Read(string yaml)
@@ -604,17 +607,104 @@ file static class ReviewMarkYamlReader
     /// </summary>
     /// <param name="node">The node.</param>
     /// <returns><c>true</c> when the node is a null scalar.</returns>
-    /// <exception cref="YamlException">Thrown when the node carries a tag outside the YAML Core schema.</exception>
+    /// <exception cref="YamlException">
+    ///     Thrown when the node carries a tag outside the YAML Core schema, or a Core tag that does not match it.
+    /// </exception>
     private static bool IsNullNode(YamlElement node)
     {
+        CheckTag(node);
+        return IsNull(node);
+    }
+
+    /// <summary>
+    ///     Checks that the tag of a node, if it has one, is in the YAML Core schema and fits the node.
+    /// </summary>
+    /// <remarks>
+    ///     A tag never converts a value: <c>!!int</c>, <c>!!bool</c>, <c>!!float</c>, and <c>!!null</c> are accepted
+    ///     only on a scalar that the Core schema reads as that type (the text of the value is kept as written, as for
+    ///     an untagged scalar), <c>!!seq</c> only on a sequence, <c>!!map</c> only on a mapping, and <c>!!str</c> on
+    ///     any scalar. Any other tag is refused. Only the nodes that ReviewMark reads are checked: the value under
+    ///     an unknown key is ignored, tag included.
+    /// </remarks>
+    /// <param name="node">The node.</param>
+    /// <exception cref="YamlException">
+    ///     Thrown, at the node, when the tag is outside the Core schema or does not match the node.
+    /// </exception>
+    private static void CheckTag(YamlElement node)
+    {
         var tag = TagOf(node);
-        if (!string.IsNullOrEmpty(tag) && !CoreTags.Contains(tag))
+        if (string.IsNullOrEmpty(tag))
+        {
+            return;
+        }
+
+        if (!CoreTags.Contains(tag))
         {
             throw new YamlException(StartOf(node), StartOf(node), $"Encountered an unresolved tag '{tag}'");
         }
 
-        return IsNull(node);
+        var fits = node switch
+        {
+            YamlValue scalar => ScalarFitsTag(tag, scalar.Scalar.Value ?? string.Empty),
+            YamlMapping => tag == "tag:yaml.org,2002:map",
+            YamlSequence => tag == "tag:yaml.org,2002:seq",
+            _ => true
+        };
+
+        if (!fits)
+        {
+            throw new YamlException(StartOf(node), StartOf(node), $"The tag '{tag}' does not match the value");
+        }
     }
+
+    /// <summary>
+    ///     Tells whether the text of a scalar is a value of the type that a Core tag names.
+    /// </summary>
+    /// <remarks>
+    ///     The patterns are those of the Core schema of YAML 1.2. A float may be written as an integer.
+    /// </remarks>
+    /// <param name="tag">The Core tag.</param>
+    /// <param name="text">The text of the scalar.</param>
+    /// <returns><c>true</c> when the tag fits the text.</returns>
+    private static bool ScalarFitsTag(string tag, string text) =>
+        tag switch
+        {
+            "tag:yaml.org,2002:str" => true,
+            NullTag => CoreNullRegex.IsMatch(text),
+            "tag:yaml.org,2002:bool" => CoreBoolRegex.IsMatch(text),
+            "tag:yaml.org,2002:int" => CoreIntRegex.IsMatch(text),
+            "tag:yaml.org,2002:float" => CoreFloatRegex.IsMatch(text),
+            _ => false
+        };
+
+    /// <summary>
+    ///     The time limit of the matches of the Core schema patterns, which are linear but read untrusted text.
+    /// </summary>
+    private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(1);
+
+    /// <summary>
+    ///     The Core schema text of a null.
+    /// </summary>
+    private static readonly Regex CoreNullRegex = new(@"^(|~|null|Null|NULL)\z", RegexOptions.CultureInvariant, RegexTimeout);
+
+    /// <summary>
+    ///     The Core schema text of a boolean.
+    /// </summary>
+    private static readonly Regex CoreBoolRegex =
+        new(@"^(true|True|TRUE|false|False|FALSE)\z", RegexOptions.CultureInvariant, RegexTimeout);
+
+    /// <summary>
+    ///     The Core schema text of an integer: decimal, octal (<c>0o</c>), or hexadecimal (<c>0x</c>).
+    /// </summary>
+    private static readonly Regex CoreIntRegex =
+        new(@"^([-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+)\z", RegexOptions.CultureInvariant, RegexTimeout);
+
+    /// <summary>
+    ///     The Core schema text of a float, including infinity and not-a-number.
+    /// </summary>
+    private static readonly Regex CoreFloatRegex = new(
+        @"^([-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?|[-+]?\.(inf|Inf|INF)|\.(nan|NaN|NAN))\z",
+        RegexOptions.CultureInvariant, RegexTimeout);
 
     /// <summary>
     ///     Tells whether a node is a null scalar: an empty value, <c>~</c>, or <c>null</c> (in any of the three
@@ -672,9 +762,14 @@ file static class ReviewMarkYamlReader
             throw Expected("MappingStart", node);
         }
 
-        return mapping.Select(entry => (
-            entry.Key is YamlValue key ? key.Scalar.Value ?? string.Empty : throw Expected("Scalar", entry.Key),
-            entry.Value!));
+        return mapping.Select(entry =>
+        {
+            // The tag of a key is checked as a value's is; the value is checked when it is read
+            CheckTag(entry.Key);
+            return (
+                entry.Key is YamlValue key ? key.Scalar.Value ?? string.Empty : throw Expected("Scalar", entry.Key),
+                entry.Value!);
+        });
     }
 
     /// <summary>

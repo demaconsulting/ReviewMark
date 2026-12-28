@@ -30,6 +30,13 @@ versions read leniently. Each is now an error at the line and column of the prob
 - **The merge key `<<`** (for example `- <<: *base` in a review set). YAML 1.2 does not define the merge key, which
   belongs to YAML 1.1; earlier versions silently ignored it as an unknown key, so the merged fields were lost. The
   error is `The merge key '<<' is not supported (it is not defined in YAML 1.2)`.
+- **A Core tag that does not match its value** (for example `id: !!int abc`, `!!bool yes`, `!!int 1_000`, `!!null x`, or
+  `!!seq` on a mapping). A tag never converts text: YAML 1.2 (Core schema, section 10.3.2) allows `!!int`, `!!bool`,
+  `!!float`, and `!!null` only on a scalar written in that type's form, `!!seq` only on a sequence, and `!!map` only on
+  a mapping; earlier versions accepted the tag and kept the text. The error is
+  `The tag 'tag:yaml.org,2002:int' does not match the value`, at the position of the node. A tag outside the Core schema
+  was already refused (`Encountered an unresolved tag`). Only the nodes that ReviewMark reads are checked: a value under
+  an unknown key is ignored, tag included.
 
 ## References
 

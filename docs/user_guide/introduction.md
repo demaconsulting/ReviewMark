@@ -196,7 +196,8 @@ Lint checks the following:
   single YAML document, must not nest mappings or sequences more than 64 levels deep, must not use aliases that
   expand to more than 100,000 nodes, and must not use a mapping key that is an alias or a collection, a key that its
   mapping already holds (a repeated key), the YAML 1.1 merge key `<<`, a tag outside the YAML Core schema (such as
-  `!custom`) on a value that ReviewMark reads, or a control character; each of these is reported as an error with its
+  `!custom`) or a Core tag that does not match its value (such as `!!int abc` or `!!bool yes`; a tag never converts a
+  value) on a key or value that ReviewMark reads, or a control character; each of these is reported as an error with its
   line and column. A repeated key is reported at the position of the second one, as `Duplicate key 'name'`.
 - **`evidence-source` block** — the block is present and has a `type` field (`none`, `url`, or
   `fileshare`); when `type` is `url` or `fileshare`, it must also include a `location` field

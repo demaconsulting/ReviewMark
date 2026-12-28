@@ -618,6 +618,83 @@ public sealed class ReviewMarkConfigurationTests : IDisposable
     }
 
     /// <summary>
+    ///     Test that a Core tag that does not match its node is an error at the node, so a tag never converts a
+    ///     value, and that Parse reports it as an <see cref="ArgumentException" />.
+    /// </summary>
+    [Theory]
+    [InlineData("evidence-source:\n  type: none\nreviews:\n  - id: !!int abc\n    title: T\n    paths: [\"a/**\"]\n", 4, 9, "int")]
+    [InlineData("evidence-source:\n  type: none\nreviews:\n  - id: !!bool yes\n    title: T\n    paths: [\"a/**\"]\n", 4, 9, "bool")]
+    [InlineData("evidence-source:\n  type: none\nreviews:\n  - id: !!int 1_000\n    title: T\n    paths: [\"a/**\"]\n", 4, 9, "int")]
+    [InlineData("evidence-source:\n  type: none\nreviews:\n  - id: !!int 010x\n    title: T\n    paths: [\"a/**\"]\n", 4, 9, "int")]
+    [InlineData("evidence-source:\n  type: none\nreviews:\n  - id: !!float 1.2.3\n    title: T\n    paths: [\"a/**\"]\n", 4, 9, "float")]
+    [InlineData("evidence-source:\n  type: none\nreviews:\n  - id: !!null x\n    title: T\n    paths: [\"a/**\"]\n", 4, 9, "null")]
+    [InlineData("needs-review: !!map [\"a/**\"]\nevidence-source:\n  type: none\n", 1, 15, "map")]
+    [InlineData("needs-review: !!seq {a: 1}\nevidence-source:\n  type: none\n", 1, 15, "seq")]
+    [InlineData("needs-review: !!int [\"a/**\"]\nevidence-source:\n  type: none\n", 1, 15, "int")]
+    [InlineData("needs-review: [!!bool maybe]\nevidence-source:\n  type: none\n", 1, 16, "bool")]
+    [InlineData("!!int abc: [\"a/**\"]\nevidence-source:\n  type: none\n", 1, 1, "int")]
+    public void ReviewMarkConfiguration_Load_CoreTagMismatch_ReportsPosition(string yaml, int line, int column, string tag)
+    {
+        // Arrange
+        var configPath = PathHelpers.SafePathCombine(_testDirectory, ".reviewmark.yaml");
+        File.WriteAllText(configPath, yaml);
+
+        // Act
+        var result = ReviewMarkConfiguration.Load(configPath);
+        var ex = Assert.Throws<ArgumentException>(() => ReviewMarkConfiguration.Parse(yaml));
+
+        // Assert — the load fails at the node, and Parse reports the same position
+        Assert.Null(result.Configuration);
+        var issue = Assert.Single(result.Issues);
+        Assert.EndsWith($":{line}:{column}", issue.Location);
+        Assert.Equal(
+            $"at line {line}, column {column}: The tag 'tag:yaml.org,2002:{tag}' does not match the value",
+            issue.Description);
+        Assert.Contains($"line {line}, column {column}", ex.Message);
+    }
+
+    /// <summary>
+    ///     Test that a Core tag on a value of its own type is accepted and the value stays the text that was
+    ///     written, and that a tagged string is text, whatever it looks like.
+    /// </summary>
+    [Fact]
+    public void ReviewMarkConfiguration_Parse_CoreTagMatchingValue_KeepsTextAsWritten()
+    {
+        // Arrange — ids tagged with the type that their text has, a string that looks like a number, and the
+        // collection tags on a list and a mapping
+        const string yaml = "needs-review: !!seq [\"a/**\"]\ncontext: !!null ~\nevidence-source: !!map\n  type: !!str none\nreviews:\n" +
+                            "  - id: !!int 0x1F\n    title: T\n    paths: [\"a/**\"]\n" +
+                            "  - id: !!bool True\n    title: T\n    paths: [\"a/**\"]\n" +
+                            "  - id: !!float -.inf\n    title: T\n    paths: [\"a/**\"]\n" +
+                            "  - id: !!str 123\n    title: !!str null\n    paths: [\"a/**\"]\n" +
+                            "  - id: !!int 7\n    title: T\n    paths: [\"a/**\"]\n";
+
+        // Act
+        var config = ReviewMarkConfiguration.Parse(yaml);
+
+        // Assert — each id is the written text; a tagged string is not a null
+        Assert.Equal(["0x1F", "True", "-.inf", "123", "7"], config.Reviews.Select(r => r.Id).ToArray());
+        Assert.Equal("null", config.Reviews[3].Title);
+        Assert.Equal("none", config.EvidenceSource.Type);
+    }
+
+    /// <summary>
+    ///     Test that a mismatched tag under an unknown key is not checked, because the value is ignored.
+    /// </summary>
+    [Fact]
+    public void ReviewMarkConfiguration_Parse_MismatchedTagUnderUnknownKey_IsIgnored()
+    {
+        // Arrange — an unknown key whose value carries a tag that does not match it, and one that is not Core
+        const string yaml = "future: !!int abc\nother: !foo [x]\nneeds-review: [\"a/**\"]\nevidence-source:\n  type: none\n";
+
+        // Act
+        var config = ReviewMarkConfiguration.Parse(yaml);
+
+        // Assert — the known fields are read
+        Assert.Equal(["a/**"], config.NeedsReviewPatterns);
+    }
+
+    /// <summary>
     ///     Test that an alias used as a mapping key, and a collection used as a mapping key, are refused at their
     ///     position.
     /// </summary>

@@ -57,8 +57,11 @@ appears in a public signature. The deserialization models are private `file seal
    the events were checked first. An unknown key is ignored with its value.
 4. A scalar becomes a string as written (`123`, `yes`, and `010` are those strings); a plain `~`, `null`, or empty
    scalar, or one tagged as null, is a null value. A tag outside the seven tags of the YAML Core schema (`null`, `bool`,
-   `int`, `float`, `str`, `seq`, and `map`) on a node that is read is refused
-   at the node, as an unresolved tag. A node of the wrong kind (a scalar where a list is expected, or the reverse) is
+   `int`, `float`, `str`, `seq`, and `map`) on a key or on a value that is read is refused
+   at the node, as an unresolved tag, and so is a Core tag that does not match its node (`!!int abc`, `!!bool yes`,
+   `!!null x`, `!!seq` on a mapping): a tag never converts text, so `!!int`, `!!bool`, `!!float`, and `!!null`
+   fit only the Core schema's own forms of those types and `!!str` fits any scalar. The value under an unknown key is
+   not read, tag included. A node of the wrong kind (a scalar where a list is expected, or the reverse) is
    refused at the node.
 5. A `YamlException` is caught in `DeserializeRaw()` and reported with its one-based line and column, and its `Reason`
    rather than its message, because the message starts with a position of its own. `Load()` turns it into an error issue

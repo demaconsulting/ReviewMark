@@ -48,8 +48,9 @@ and an alias used as a key. Malformed text, an alias of an unknown anchor, and a
 configuration issue at a one-based line and column instead of accepting invalid input. The deserializer reads only the
 first document, so a malformed later document is not seen by it. The events carry the text of every key, so ReviewMark
 refuses, at its position, a key that its mapping already holds and the merge key `<<`, neither of which the tree
-reports. This scenario is tested by
-`SharpYaml_Deserialize_MalformedSecondDocument_IsIgnored`, `SharpYaml_Deserialize_UnknownAlias_ThrowsYamlException`,
+reports, and a Core tag that does not match its node (`!!int abc`), which neither the parser nor the tree checks. This
+scenario is tested by `SharpYaml_Deserialize_MalformedSecondDocument_IsIgnored`,
+`SharpYaml_Deserialize_UnknownAlias_ThrowsYamlException`,
 `SharpYaml_Parser_Aliases_AreAnchorAliasEventsAndNotNodeEvents`, `SharpYaml_Parser_DocumentsAndSyntaxErrors_Reported`,
 `SharpYaml_Parser_ControlCharacter_ThrowsYamlException`,
 `ReviewMarkConfiguration_Load_InvalidYaml_ReturnsNullConfigWithErrorIssue`,
@@ -61,6 +62,9 @@ reports. This scenario is tested by
 `ReviewMarkConfiguration_Load_RepeatedKey_ReportsPositionOfSecondOccurrence`,
 `ReviewMarkConfiguration_Load_MergeKey_ReportsPosition`,
 `ReviewMarkConfiguration_Load_Tags_CoreAcceptedOthersRefusedWithPosition`,
+`ReviewMarkConfiguration_Load_CoreTagMismatch_ReportsPosition`,
+`ReviewMarkConfiguration_Parse_CoreTagMatchingValue_KeepsTextAsWritten`,
+`ReviewMarkConfiguration_Parse_MismatchedTagUnderUnknownKey_IsIgnored`,
 `ReviewMarkConfiguration_Load_ValueOfWrongShape_ReportsPositionOfValue`, and
 `ReviewMarkConfiguration_Load_EmptyDocument_ReportsEmptyConfiguration`.
 
@@ -114,6 +118,9 @@ modest (one level past the limit) except where the stack overflow is the point. 
     - `ReviewMarkConfiguration_Load_RepeatedKey_ReportsPositionOfSecondOccurrence`
     - `ReviewMarkConfiguration_Load_MergeKey_ReportsPosition`
     - `ReviewMarkConfiguration_Load_Tags_CoreAcceptedOthersRefusedWithPosition`
+    - `ReviewMarkConfiguration_Load_CoreTagMismatch_ReportsPosition`
+    - `ReviewMarkConfiguration_Parse_CoreTagMatchingValue_KeepsTextAsWritten`
+    - `ReviewMarkConfiguration_Parse_MismatchedTagUnderUnknownKey_IsIgnored`
     - `ReviewMarkConfiguration_Load_ValueOfWrongShape_ReportsPositionOfValue`
     - `ReviewMarkConfiguration_Load_EmptyDocument_ReportsEmptyConfiguration`
 - **ReviewMark-OTS-SharpYaml-Limits**: SharpYaml shall refuse a text nested beyond the configured depth limit and a

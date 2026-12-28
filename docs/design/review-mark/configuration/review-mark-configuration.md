@@ -86,14 +86,13 @@ than an empty set, preserving backward compatibility.
 - *Postconditions*: All detectable lint issues are in `Issues`; `Configuration` is non-null
   only when no error-level issues were found
 
-Reads the YAML file, then calls `ReviewMarkConfigurationHelpers.DeserializeRaw()` which
-reads the text through `ReviewMarkYamlReader` (SharpYaml): the whole text as parsing events
-with a nesting limit, then the node tree of the first document with explicit nesting and alias
-limits, filled into the raw model by key name. A repeated key and the YAML merge key (`<<`)
-are errors, an unknown key is ignored, and a YAML failure becomes an error issue at a
-one-based line and column. Validation is
-delegated to `ValidateEvidenceSource()` and `ValidateReviews()`, which accumulate issues
-into a shared list. Both parsing and linting are performed in a single file read.
+Reads the YAML file, then calls `ReviewMarkConfigurationHelpers.DeserializeRaw()` which reads the text through
+`ReviewMarkYamlReader` (SharpYaml): the whole text as parsing events with a nesting limit, then the node tree of the
+first document with explicit nesting and alias limits, filled into the raw model by key name. A repeated key, the YAML
+merge key (`<<`), a tag outside the Core schema, and a Core tag that does not match its value are errors, an unknown key
+is ignored, and a YAML failure becomes an error issue at a one-based line and column. Validation is delegated to
+`ValidateEvidenceSource()` and `ValidateReviews()`, which accumulate issues into a shared list. Both parsing and linting
+are performed in a single file read.
 
 **`ReviewMarkConfiguration.Parse(string yaml)`** → `ReviewMarkConfiguration`
 
