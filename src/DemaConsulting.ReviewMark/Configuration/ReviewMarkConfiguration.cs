@@ -211,8 +211,9 @@ file static class ReviewMarkYamlReader
     /// <exception cref="YamlException">
     ///     Thrown when the text is not valid YAML, is nested beyond <see cref="MaxNestingDepth" /> levels, expands
     ///     aliases beyond <see cref="MaxAliasExpansion" /> nodes, holds more than one document, has a mapping key
-    ///     that is an alias or a collection, carries a tag outside the YAML Core schema, or does not have the
-    ///     shape of the model; the exception carries the position of the problem.
+    ///     that is an alias or a collection, repeats a key within a mapping, uses the merge key <c>&lt;&lt;</c>,
+    ///     carries a tag outside the YAML Core schema, or does not have the shape of the model; the exception
+    ///     carries the position of the problem.
     /// </exception>
     public static ReviewMarkYaml? Read(string yaml)
     {

@@ -465,7 +465,7 @@ public sealed class ReviewMarkConfigurationTests : IDisposable
     }
 
     /// <summary>
-    ///     Test that a key a mapping repeats is an error at the position of the second occurrence, at every level
+    ///     Test that a key that a mapping repeats is an error at the position of the second occurrence, at every level
     ///     (a repeated key is not allowed in YAML 1.2), and that Parse reports it as an
     ///     <see cref="ArgumentException" />.
     /// </summary>
