@@ -154,11 +154,11 @@ file sealed class ReviewSetYaml
 ///         The node tree holds only the first document, and an alias that is used as a mapping key is
 ///         indistinguishable from the scalar it copies, so the whole text is first read as parsing events (no tree
 ///         is built): that finds a syntax error before the end of the first document, a second document (refused as
-///         soon as it starts, as it always has been), and a mapping key that is an alias
-///         (<c>AnchorAlias</c> is not a <c>NodeEvent</c> in SharpYaml, so it is checked explicitly) or a collection.
-///         The tree is then read by enumeration, in document order: a key that a mapping repeats is not an error,
-///         and the last occurrence wins, as it always has; an unknown key is ignored together with its value; and a
-///         YAML merge key (<c>&lt;&lt;</c>) is an ordinary unknown key. Every failure is a
+///         soon as it starts, as it always has been), a mapping key that is an alias
+///         (<c>AnchorAlias</c> is not a <c>NodeEvent</c> in SharpYaml, so it is checked explicitly) or a collection,
+///         a key that a mapping repeats, and a YAML merge key (<c>&lt;&lt;</c>), which YAML 1.2 does not define.
+///         The tree is then read by enumeration, in document order, and an unknown key is ignored together with
+///         its value. Every failure is a
 ///         <see cref="YamlException" /> that carries the zero-based position SharpYaml counts from; the callers
 ///         convert it to the one-based line and column of a diagnostic in one place (<see cref="LineOf" /> and
 ///         <see cref="ColumnOf" />). The class holds no state and is thread-safe.
@@ -194,6 +194,11 @@ file static class ReviewMarkYamlReader
     ///     The tag of an explicit null.
     /// </summary>
     private const string NullTag = "tag:yaml.org,2002:null";
+
+    /// <summary>
+    ///     The YAML 1.1 merge key, which YAML 1.2 does not define and which a configuration may not use.
+    /// </summary>
+    private const string MergeKey = "<<";
 
     /// <summary>
     ///     Reads the first document of the text into the raw model.
@@ -292,7 +297,9 @@ file static class ReviewMarkYamlReader
     ///     document is refused as soon as it starts, before its content is read, as it always has been, so a
     ///     syntax error inside a second document is not the problem reported. A node
     ///     inside a mapping is alternately a key and a value; a key that is an alias or a collection is refused,
-    ///     with the reason that names the event that was found where a scalar was expected.
+    ///     with the reason that names the event that was found where a scalar was expected. A key that is the
+    ///     merge key <c>&lt;&lt;</c> is refused (YAML 1.2 does not define it), and so is a key that its mapping
+    ///     already holds, at the position of the second one.
     /// </remarks>
     /// <param name="yaml">The YAML text.</param>
     /// <exception cref="YamlException">Thrown for the first problem found.</exception>
@@ -301,8 +308,9 @@ file static class ReviewMarkYamlReader
         using var reader = new StringReader(yaml);
         var parser = Parser.CreateParser(reader, MaxNestingDepth);
 
-        // One entry per open collection: for a mapping, whether its next node is a key; null for a sequence
-        var open = new Stack<bool?>();
+        // One entry per open collection: for a mapping, whether its next node is a key and the keys it holds so
+        // far; null for a sequence
+        var open = new Stack<MappingFrame?>();
         var documents = 0;
 
         while (parser.MoveNext())
@@ -329,26 +337,73 @@ file static class ReviewMarkYamlReader
             }
 
             // A node inside a mapping is alternately a key and a value; a key must be a scalar
-            if (open.Count > 0 && open.Peek() is { } nextIsKey)
+            if (open.Count > 0 && open.Peek() is { } frame)
             {
-                open.Pop();
-                open.Push(!nextIsKey);
-                if (nextIsKey && current is not Scalar)
+                var isKey = frame.NextIsKey;
+                frame.NextIsKey = !isKey;
+                if (isKey)
                 {
-                    throw new YamlException(current.Start, current.End, $"Expected 'Scalar', got '{current.GetType().Name}'");
+                    CheckKey(frame, current);
                 }
             }
 
             // A collection holds the nodes that follow it until its end
             if (current is MappingStart)
             {
-                open.Push(true);
+                open.Push(new MappingFrame());
             }
             else if (current is SequenceStart)
             {
                 open.Push(null);
             }
         }
+    }
+
+    /// <summary>
+    ///     Checks a node that is the key of a mapping: it must be a scalar, it must not be the merge key, and its
+    ///     mapping must not hold it already.
+    /// </summary>
+    /// <param name="frame">The mapping that the key belongs to.</param>
+    /// <param name="key">The parsing event of the key.</param>
+    /// <exception cref="YamlException">Thrown, at the position of the key, when a check fails.</exception>
+    private static void CheckKey(MappingFrame frame, ParsingEvent key)
+    {
+        if (key is not Scalar scalar)
+        {
+            throw new YamlException(key.Start, key.End, $"Expected 'Scalar', got '{key.GetType().Name}'");
+        }
+
+        // The merge key belongs to YAML 1.1; YAML 1.2 does not define it, so it is refused, not ignored
+        var text = scalar.Value ?? string.Empty;
+        if (text == MergeKey)
+        {
+            throw new YamlException(
+                key.Start,
+                key.End,
+                $"The merge key '{MergeKey}' is not supported (it is not defined in YAML 1.2)");
+        }
+
+        // A key that is given twice in one mapping is an error; the position is that of the second
+        if (!frame.Keys.Add(text))
+        {
+            throw new YamlException(key.Start, key.End, $"Duplicate key '{text}'");
+        }
+    }
+
+    /// <summary>
+    ///     The state of a mapping while its parsing events are read.
+    /// </summary>
+    private sealed class MappingFrame
+    {
+        /// <summary>
+        ///     Gets or sets a value indicating whether the next node of the mapping is a key.
+        /// </summary>
+        public bool NextIsKey { get; set; } = true;
+
+        /// <summary>
+        ///     Gets the text of the keys that the mapping holds so far.
+        /// </summary>
+        public HashSet<string> Keys { get; } = new(StringComparer.Ordinal);
     }
 
     /// <summary>
@@ -360,7 +415,7 @@ file static class ReviewMarkYamlReader
     {
         var raw = new ReviewMarkYaml();
 
-        // Every occurrence of a key is read, so a repeated key is not an error and the last one wins
+        // No key is repeated, because CheckEvents refuses a repeated key
         foreach (var (key, value) in EntriesOf(root))
         {
             switch (key)
@@ -603,8 +658,8 @@ file static class ReviewMarkYamlReader
     /// <remarks>
     ///     SharpYaml's annotations allow a mapping to hold a null value, but loading the text never produces one:
     ///     a key with no value has an empty scalar as its value. A mapping that repeats a key throws for every
-    ///     keyed lookup, so mappings are read by enumeration only. Every key is a scalar, because
-    ///     <see cref="CheckEvents" /> refuses any other.
+    ///     keyed lookup, so mappings are read by enumeration only. Every key is a scalar that is neither repeated
+    ///     nor the merge key, because <see cref="CheckEvents" /> refuses any other.
     /// </remarks>
     /// <param name="node">The node, which must be a mapping.</param>
     /// <returns>The key text and the value node of each entry.</returns>

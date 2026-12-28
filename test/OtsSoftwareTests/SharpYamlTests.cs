@@ -186,8 +186,8 @@ public sealed class SharpYamlTests
     }
 
     /// <summary>
-    ///     Proves that a merge key is an ordinary key and is not expanded, so that a configuration never merges
-    ///     mappings.
+    ///     Proves that a merge key is an ordinary key and is not expanded by the library, which is why ReviewMark
+    ///     refuses the merge key itself, on the parsing events.
     /// </summary>
     [Fact]
     public void SharpYaml_Deserialize_MergeKey_IsAnOrdinaryKey()
@@ -206,7 +206,7 @@ public sealed class SharpYamlTests
     /// <summary>
     ///     Proves that a mapping that holds a key twice loads with both entries in document order, and that a keyed
     ///     lookup of such a mapping throws <see cref="ArgumentException"/>, which is why ReviewMark reads a mapping only
-    ///     by enumeration and lets the last occurrence of a key win.
+    ///     by enumeration, after it has refused a repeated key on the parsing events.
     /// </summary>
     [Fact]
     public void SharpYaml_YamlMapping_DuplicateKey_LoadsButLookupThrowsArgumentException()

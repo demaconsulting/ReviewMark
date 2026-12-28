@@ -28,7 +28,7 @@ tool.
 
 Deliberately not used: the unbounded model loader (`YamlStream.Load`), which has no limit on alias expansion; the
 overloads that take a `Stream`, which decode strictly and throw for a byte that is not UTF-8; and the typed
-deserializer, which rejects a repeated key and a tag that ReviewMark has always accepted or refused differently, and
+deserializer, which rejects a repeated key at the wrong place and a tag that ReviewMark refuses by its own rules, and
 would hide node positions.
 
 ### Integration Pattern
@@ -48,11 +48,13 @@ appears in a public signature. The deserialization models are private `file seal
    error in the first document (or before the second one starts) fails the load, a second document is refused at the
    position where it starts, before its content is read (as it always has been), and a mapping key that is an
    alias or a collection is refused at its position (an alias is not a `NodeEvent` in SharpYaml, so it is checked
-   explicitly). The tree is built next.
+   explicitly). The events also carry each mapping key, so a key that its mapping already holds is refused at the
+   position of the second one (`Duplicate key 'name'`; keys are compared by their text, so a quoted key matches a plain
+   one), and the YAML 1.1 merge key `<<` is refused at its position, because YAML 1.2 does not define it. The tree is
+   built next.
 3. The tree is read by enumeration, in document order, because a mapping that repeats a key throws for every keyed
-   lookup. A key that a mapping repeats is not an error: every occurrence is read and the last one wins. Keys are
-   matched by their text, so a quoted key matches. An unknown key is ignored with its value, and a YAML merge key
-   (`<<`) is an ordinary unknown key and is not expanded.
+   lookup. Keys are matched by their text, so a quoted key matches, and no key is repeated or the merge key, because
+   the events were checked first. An unknown key is ignored with its value.
 4. A scalar becomes a string as written (`123`, `yes`, and `010` are those strings); a plain `~`, `null`, or empty
    scalar, or one tagged as null, is a null value. A tag outside the seven tags of the YAML Core schema (`null`, `bool`,
    `int`, `float`, `str`, `seq`, and `map`) on a node that is read is refused

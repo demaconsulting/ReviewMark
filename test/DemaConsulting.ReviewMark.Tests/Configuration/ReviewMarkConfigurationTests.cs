@@ -465,21 +465,36 @@ public sealed class ReviewMarkConfigurationTests : IDisposable
     }
 
     /// <summary>
-    ///     Test that a key a mapping repeats is not an error and that its last occurrence wins, as it always has.
+    ///     Test that a key a mapping repeats is an error at the position of the second occurrence, at every level
+    ///     (a repeated key is not allowed in YAML 1.2), and that Parse reports it as an
+    ///     <see cref="ArgumentException" />.
     /// </summary>
-    [Fact]
-    public void ReviewMarkConfiguration_Parse_RepeatedKey_LastOccurrenceWins()
+    [Theory]
+    [InlineData("needs-review: [\"a/**\"]\nneeds-review: [\"b/**\"]\nevidence-source:\n  type: none\n", 2, 1, "needs-review")]
+    [InlineData("evidence-source:\n  type: none\n  type: url\n  location: https://reviews.example.com/\n", 3, 3, "type")]
+    [InlineData("evidence-source:\n  type: none\nreviews:\n  - id: R1\n    id: R2\n    title: T\n    paths: [\"a/**\"]\n", 5, 5, "id")]
+    [InlineData("evidence-source: {type: none, type: url}\n", 1, 31, "type")]
+    [InlineData("evidence-source:\n  type: none\nfuture:\n  a: 1\n  \"a\": 2\n", 5, 3, "a")]
+    public void ReviewMarkConfiguration_Load_RepeatedKey_ReportsPositionOfSecondOccurrence(
+        string yaml,
+        int line,
+        int column,
+        string key)
     {
-        // Arrange — the top-level key and a nested key are each given twice
-        const string yaml = "needs-review: [\"a/**\"]\nneeds-review: [\"b/**\"]\n" +
-                            "evidence-source:\n  type: none\n  type: url\n  location: https://reviews.example.com/\n";
+        // Arrange
+        var configPath = PathHelpers.SafePathCombine(_testDirectory, ".reviewmark.yaml");
+        File.WriteAllText(configPath, yaml);
 
         // Act
-        var config = ReviewMarkConfiguration.Parse(yaml);
+        var result = ReviewMarkConfiguration.Load(configPath);
+        var ex = Assert.Throws<ArgumentException>(() => ReviewMarkConfiguration.Parse(yaml));
 
-        // Assert — the later occurrence replaced the earlier one
-        Assert.Equal(["b/**"], config.NeedsReviewPatterns);
-        Assert.Equal("url", config.EvidenceSource.Type);
+        // Assert — the load fails at the second occurrence, and Parse reports the same position
+        Assert.Null(result.Configuration);
+        var issue = Assert.Single(result.Issues);
+        Assert.EndsWith($":{line}:{column}", issue.Location);
+        Assert.Equal($"at line {line}, column {column}: Duplicate key '{key}'", issue.Description);
+        Assert.Contains($"line {line}, column {column}", ex.Message);
     }
 
     /// <summary>
@@ -500,18 +515,34 @@ public sealed class ReviewMarkConfigurationTests : IDisposable
     }
 
     /// <summary>
-    ///     Test that a YAML merge key is an ordinary unknown key and is not expanded.
+    ///     Test that a YAML merge key (<c>&lt;&lt;</c>) is an error at its position, wherever it is used and
+    ///     whatever it merges (YAML 1.2 does not define it), and that Parse reports it as an
+    ///     <see cref="ArgumentException" />.
     /// </summary>
-    [Fact]
-    public void ReviewMarkConfiguration_Parse_MergeKey_IsNotExpanded()
+    [Theory]
+    [InlineData("evidence-source:\n  type: none\nbase: &b\n  title: Merged\n  paths: [\"a/**\"]\nreviews:\n  - <<: *b\n    id: R1\n", 7, 5)]
+    [InlineData("<<: {needs-review: [\"a/**\"]}\nevidence-source:\n  type: none\n", 1, 1)]
+    [InlineData("evidence-source:\n  <<: {type: none}\n", 2, 3)]
+    [InlineData("evidence-source:\n  type: none\nfuture: {<<: 1}\n", 3, 10)]
+    [InlineData("evidence-source:\n  type: none\n\"<<\": 1\n", 3, 1)]
+    public void ReviewMarkConfiguration_Load_MergeKey_ReportsPosition(string yaml, int line, int column)
     {
-        // Arrange — the review set would be complete only if the merge key were expanded
-        const string yaml = "evidence-source:\n  type: none\nbase: &b\n  title: Merged\n  paths: [\"a/**\"]\n" +
-                            "reviews:\n  - <<: *b\n    id: R1\n";
+        // Arrange
+        var configPath = PathHelpers.SafePathCombine(_testDirectory, ".reviewmark.yaml");
+        File.WriteAllText(configPath, yaml);
 
-        // Act & Assert — the merged fields are not there, so the title is missing
+        // Act
+        var result = ReviewMarkConfiguration.Load(configPath);
         var ex = Assert.Throws<ArgumentException>(() => ReviewMarkConfiguration.Parse(yaml));
-        Assert.Contains("title", ex.Message);
+
+        // Assert — the load fails at the merge key, and Parse reports the same position
+        Assert.Null(result.Configuration);
+        var issue = Assert.Single(result.Issues);
+        Assert.EndsWith($":{line}:{column}", issue.Location);
+        Assert.Equal(
+            $"at line {line}, column {column}: The merge key '<<' is not supported (it is not defined in YAML 1.2)",
+            issue.Description);
+        Assert.Contains($"line {line}, column {column}", ex.Message);
     }
 
     /// <summary>
