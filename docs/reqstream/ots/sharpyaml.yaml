@@ -69,6 +69,9 @@ sections:
               - ReviewMarkConfiguration_Load_RepeatedKey_ReportsPositionOfSecondOccurrence
               - ReviewMarkConfiguration_Load_MergeKey_ReportsPosition
               - ReviewMarkConfiguration_Load_Tags_CoreAcceptedOthersRefusedWithPosition
+              - ReviewMarkConfiguration_Load_CoreTagMismatch_ReportsPosition
+              - ReviewMarkConfiguration_Parse_CoreTagMatchingValue_KeepsTextAsWritten
+              - ReviewMarkConfiguration_Parse_MismatchedTagUnderUnknownKey_IsIgnored
               - ReviewMarkConfiguration_Load_ValueOfWrongShape_ReportsPositionOfValue
               - ReviewMarkConfiguration_Load_EmptyDocument_ReportsEmptyConfiguration
 
