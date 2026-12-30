@@ -3,9 +3,9 @@
 #
 # Requirements for the SharpYaml functionality ReviewMark relies on to read .reviewmark.yaml: the node tree and the
 # parsing events with their positions, the failures it raises for malformed text, and the nesting and alias limits that
-# make an untrusted file safe to read. SharpYaml ships as a runtime dependency with an exact version pin; the pin tests
+# make an untrusted file safe to read. SharpYaml ships as a runtime dependency with a plain (minimum) version; the tests
 # in test/OtsSoftwareTests/SharpYamlTests.cs (net10.0 and net11.0) record the behavior ReviewMark depends on, so a
-# library upgrade fails them first.
+# library upgrade that changes it fails them first.
 sections:
   - title: OTS Software Requirements
     sections:
@@ -25,7 +25,7 @@ sections:
               ReviewMark reads each mapping by enumeration and refuses both of them itself, on the parsing events.
             tags: [ots]
             tests:
-              - SharpYaml_Assembly_IsTheReviewedVersion
+              - SharpYaml_Assembly_IsTheExpectedPackage
               - SharpYaml_Deserialize_NodeTree_HasScalarSequenceMappingAndZeroBasedMarks
               - SharpYaml_Deserialize_ScalarText_IsKeptAsWritten
               - SharpYaml_Deserialize_KeyWithNoValue_IsEmptyPlainScalar

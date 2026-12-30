@@ -32,11 +32,12 @@ namespace OtsSoftwareTests;
 /// </summary>
 /// <remarks>
 ///     ReviewMark reads YAML only through its configuration reader: the parsing events (with a nesting limit) for the
-///     whole-text checks, and the bounded node-tree deserializer for the values. These tests pin, directly against
+///     whole-text checks, and the bounded node-tree deserializer for the values. These tests record, directly against
 ///     the library, the behaviors that ReviewMark's own tests cannot show on their own: the fixed limits, the
 ///     lenient places that ReviewMark guards itself (aliases as keys, later documents, unknown tags) and the
 ///     zero-based marks. They use only the public API of the package with explicit limits, and never the unbounded
-///     model loader, so that a SharpYaml upgrade that changes one of them fails here first.
+///     model loader, so that a SharpYaml upgrade that changes one of them fails here first, whichever version the
+///     build resolves.
 /// </remarks>
 public sealed class SharpYamlTests
 {
@@ -91,21 +92,22 @@ public sealed class SharpYamlTests
     }
 
     /// <summary>
-    ///     Proves that the assembly is the version that was reviewed. Another version fails here first, so that an
-    ///     upgrade re-runs these tests and revisits the SharpYaml design and requirements on purpose.
+    ///     Proves that the assembly is the SharpYaml package. The behavior tests that follow prove that the resolved
+    ///     version meets the requirements, so this check names no particular version.
     /// </summary>
     [Fact]
-    public void SharpYaml_Assembly_IsTheReviewedVersion()
+    public void SharpYaml_Assembly_IsTheExpectedPackage()
     {
         // Arrange: the assembly of the library
         var assembly = typeof(YamlSerializer).Assembly;
 
-        // Act: read its informational version
+        // Act: read its name and informational version
+        var name = assembly.GetName().Name;
         var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
 
-        // Assert: the pinned version
-        Assert.NotNull(version);
-        Assert.StartsWith("3.19.1", version, StringComparison.Ordinal);
+        // Assert: the package is SharpYaml and reports a version
+        Assert.Equal("SharpYaml", name);
+        Assert.False(string.IsNullOrWhiteSpace(version));
     }
 
     /// <summary>
