@@ -68,11 +68,11 @@ appears in a public signature. The deserialization models are private `file seal
    located at `file:line:column`, and `Parse()` throws an `ArgumentException`. Marks count from zero; the reader
    converts them to the one-based line and column of a diagnostic in one place.
 
-The package version is an exact pin because the behavior that the reader relies on (the limits, the reasons and
-positions of errors) can change between releases. An upgrade is a deliberate change that, in the same change, reviews
-the license in the package SBOM and the license conclusion of the project file, and updates this design, the OTS
-requirements, and the verification evidence.
+The package version is a plain (minimum) version, not a pin, although the behavior that the reader relies on (the
+limits, the reasons and positions of errors) can change between releases. The OTS tests record that behavior, so an
+upgrade that changes it fails them first and is then handled in the same change that updates this design, the OTS
+requirements, the verification evidence, and the license review of the package SBOM.
 
 ### Version
 
-ReviewMark uses the SharpYaml version referenced in `DemaConsulting.ReviewMark.csproj`, an exact pin.
+ReviewMark uses the SharpYaml version referenced in `DemaConsulting.ReviewMark.csproj`, a plain (minimum) version.

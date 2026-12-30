@@ -2,22 +2,22 @@
 
 ### Verification Approach
 
-ReviewMark uses SharpYaml, at the exact version referenced from `DemaConsulting.ReviewMark.csproj`, to read
+ReviewMark uses SharpYaml, at the plain (minimum) version referenced from `DemaConsulting.ReviewMark.csproj`, to read
 `.reviewmark.yaml` content in the Configuration subsystem. The integration surface is `ReviewMarkYamlReader`, which
 `ReviewMarkConfigurationHelpers.DeserializeRaw()` calls: it reads the whole text as parsing events with a nesting limit,
 builds the node tree of the first document with explicit limits, and fills the raw model by enumeration so that
 hyphenated YAML keys such as `needs-review` and `evidence-source` bind to it. A failure is caught as `YamlException` and
 converted into a user-visible diagnostic with a one-based line and column. The library has no self-validation mode and
-is never mocked. Fitness for intended use is verified in two ways: pin tests in
+is never mocked. Fitness for intended use is verified in two ways: behavior tests in
 `test/OtsSoftwareTests/SharpYamlTests.cs`, which call the public API of the library directly, with explicit options and
 never the unbounded model loader, to record the behaviors that ReviewMark depends on and its own tests cannot show on
 their own (the fixed limits, the lenient places that ReviewMark guards itself, and the zero-based marks); and the
 companion configuration tests in `test/DemaConsulting.ReviewMark.Tests/Configuration/ReviewMarkConfigurationTests.cs`,
 which run the real configuration load with the real library. Both run in the `dotnet test` step of the `build` matrix
 job of `build.yaml`, on every operating system and .NET version of the matrix, and publish TRX evidence to `artifacts/`.
-A SharpYaml upgrade that changes one of the pinned behaviors fails the pin tests first;
-`SharpYaml_Assembly_IsTheReviewedVersion` fails on every version bump, so that an upgrade re-runs the tests and revisits
-the OTS documents and the SBOM license conclusion on purpose. No project-specific issues have been observed in this
+A SharpYaml upgrade that changes one of the recorded behaviors fails these tests first, whichever version the build
+resolves; `SharpYaml_Assembly_IsTheExpectedPackage` proves only that the assembly is the SharpYaml package and ties
+nothing to one version. No project-specific issues have been observed in this
 validated integration surface.
 
 ### Test Scenarios
@@ -27,7 +27,7 @@ style, tag, and zero-based start position of each scalar, sequence, and mapping,
 build a usable `ReviewMarkConfiguration`. Scalars stay the text that was written (`010` and `yes` are strings and a
 quoted `'null'` is not a null), a key with no value is an empty plain scalar, a merge key is an ordinary key, an alias
 is a copy of its anchor that keeps the anchor position, and a mapping that repeats a key loads with its entries in
-document order while a keyed lookup of it throws. This scenario is tested by `SharpYaml_Assembly_IsTheReviewedVersion`,
+document order while a keyed lookup of it throws. This scenario is tested by `SharpYaml_Assembly_IsTheExpectedPackage`,
 `SharpYaml_Deserialize_NodeTree_HasScalarSequenceMappingAndZeroBasedMarks`,
 `SharpYaml_Deserialize_ScalarText_IsKeptAsWritten`, `SharpYaml_Deserialize_KeyWithNoValue_IsEmptyPlainScalar`,
 `SharpYaml_Deserialize_CustomTag_IsAcceptedAndExposedOnTheNode`, `SharpYaml_Deserialize_MergeKey_IsAnOrdinaryKey`,
@@ -85,7 +85,7 @@ modest (one level past the limit) except where the stack overflow is the point. 
 - **ReviewMark-OTS-SharpYaml-NodeModel**: SharpYaml shall deserialize the first document of a YAML text into a node
   tree of scalars, sequences, and mappings, resolving anchors and aliases and keeping the written text of every scalar.
   - *SharpYamlNodeTree*
-    - `SharpYaml_Assembly_IsTheReviewedVersion`
+    - `SharpYaml_Assembly_IsTheExpectedPackage`
     - `SharpYaml_Deserialize_NodeTree_HasScalarSequenceMappingAndZeroBasedMarks`
     - `SharpYaml_Deserialize_ScalarText_IsKeptAsWritten`
     - `SharpYaml_Deserialize_KeyWithNoValue_IsEmptyPlainScalar`
