@@ -32,11 +32,12 @@ namespace OtsSoftwareTests;
 /// </summary>
 /// <remarks>
 ///     ReviewMark reads YAML only through its configuration reader: the parsing events (with a nesting limit) for the
-///     whole-text checks, and the bounded node-tree deserializer for the values. These tests pin, directly against
+///     whole-text checks, and the bounded node-tree deserializer for the values. These tests record, directly against
 ///     the library, the behaviors that ReviewMark's own tests cannot show on their own: the fixed limits, the
 ///     lenient places that ReviewMark guards itself (aliases as keys, later documents, unknown tags) and the
 ///     zero-based marks. They use only the public API of the package with explicit limits, and never the unbounded
-///     model loader, so that a SharpYaml upgrade that changes one of them fails here first.
+///     model loader, so that a SharpYaml upgrade that changes one of them fails here first, whichever version the
+///     build resolves.
 /// </remarks>
 public sealed class SharpYamlTests
 {
